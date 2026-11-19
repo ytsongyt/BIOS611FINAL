@@ -1,0 +1,13 @@
+{
+  "path": "packages/archive/2025/results.csv",
+  "sha": "bcdd5193debfe854335509db846841ea55f52356",
+  "size": 140893245,
+  "download_url": "https://media.githubusercontent.com/media/StackExchange/Survey/main/packages/archive/2025/results.csv",
+  "html_url": "https://github.com/StackExchange/Survey/blob/main/packages/archive/2025/results.csv",
+  "local_git_blob_sha1": "2f353d05198350aedb27a6750c7c34b57012e5a8",
+  "identical_bytes": true,
+  "comparison_type": "Git LFS SHA-256 object ID",
+  "official_lfs_sha256": "2d1f65308877282edfb4470520eabbc08cb499118432a3dcec6a66c086aa2baa",
+  "local_sha256": "2d1f65308877282edfb4470520eabbc08cb499118432a3dcec6a66c086aa2baa",
+  "pointer_url": "https://raw.githubusercontent.com/StackExchange/Survey/main/packages/archive/2025/results.csv"
+}
