@@ -50,7 +50,7 @@ ZIP, extracted source data, provenance and planning materials.
 
 ## Report and outputs
 
-- `report.Rmd`: English report source; reads completed analysis artifacts.
+- `report.Rmd`: English report source in Background, Methods, Results and Discussion format; reads completed analysis artifacts.
 - `report.pdf` / `report.html`: generated report with four main figures.
 - `figures/fig01_ai_use.png` through `fig04_trust_threat.png`: 300 dpi graphics.
 - `tables/`: denominators, paired patterns, standardized predictions and contrasts,

@@ -22,13 +22,21 @@ heatmap_plot <- function(d,groups,responses,xlabels=responses) {
  scale_x_discrete(labels=xlabels)+scale_y_discrete(labels=ylabels)+labs(x=NULL,y=NULL)+theme_project()+
  theme(panel.grid=element_blank(),legend.position='none',axis.text.x=element_text(size=9))
 }
-probability_plot <- function(d,order,labels=order) {
+probability_plot <- function(d,order,labels=order,axis_label='Adjusted probability') {
+ # Zoom the shared probability axis to the actual interval range; never alter CI endpoints.
+ bounds <- range(c(d$lower,d$upper),finite=TRUE)
+ padding <- max(.02,.12*diff(bounds))
+ limits <- c(max(0,bounds[1]-padding),min(1,bounds[2]+padding))
  d$level <- factor(d$level,levels=rev(order))
+ d$.label_hjust <- ifelse(d$estimate<mean(limits),0,1)
  ggplot(d,aes(estimate,level))+
- geom_segment(aes(x=lower,xend=upper,yend=level),color='#216778',linewidth=1)+
- geom_point(size=3,color='#216778')+
- geom_text(aes(label=sprintf('%.1f%%',100*estimate)),nudge_y=.22,size=3,color='#172B3A')+
+ geom_errorbar(aes(xmin=lower,xmax=upper),orientation='y',width=.13,
+               color='#216778',linewidth=.65)+
+ geom_point(shape=21,size=1,stroke=.3,fill='white',color='#216778')+
+ geom_text(aes(label=sprintf('%.1f%% [%.1f, %.1f]',100*estimate,100*lower,100*upper),hjust=.label_hjust),
+           nudge_y=.23,size=3.1,color='#172B3A')+
  scale_y_discrete(labels=setNames(labels,order))+
- scale_x_continuous(labels=scales::label_percent(accuracy=1),limits=c(0,max(.55,max(d$upper)+.05)))+
- labs(x='Adjusted probability (95% CI)',y=NULL)+theme_project()
+ scale_x_continuous(labels=scales::label_percent(accuracy=1),limits=limits,
+                    breaks=scales::breaks_pretty(n=4))+
+ labs(x=paste0(axis_label,'\n(zoomed scale; 95% CI)'),y=NULL)+theme_project()
 }
