@@ -1,0 +1,36 @@
+{
+  "version": "Supplied Kaggle 2025 release; fixed local archive",
+  "source_url": "https://www.kaggle.com/datasets/aliaslam25/stack-overflow-developer-survey-2025",
+  "official_methodology_url": "https://survey.stackoverflow.co/2025/methodology",
+  "archive_sha256": "3b36747ccb1848739f07788e9e2f13f15d1df243025bfd55cb1d6bb4052c1c89",
+  "expected_rows": 49191,
+  "expected_columns": 172,
+  "required_columns": [
+    "ResponseId",
+    "MainBranch",
+    "Age",
+    "YearsCode",
+    "WorkExp",
+    "AISelect",
+    "AISent",
+    "AIAcc",
+    "AIThreat"
+  ],
+  "entries": [
+    {
+      "name": "2025_Developer_Survey_Tool.pdf",
+      "bytes": 1069269,
+      "sha256": "358aa9acd9c7f5900849ddf1c90899df0367d626afd933d686caa1edfeeaf07f"
+    },
+    {
+      "name": "survey_results_public.csv",
+      "bytes": 140893245,
+      "sha256": "2d1f65308877282edfb4470520eabbc08cb499118432a3dcec6a66c086aa2baa"
+    },
+    {
+      "name": "survey_results_schema.csv",
+      "bytes": 30403,
+      "sha256": "1d24951e04eab46c6f9fecef6ce8e6b32a0a14a3f0eecdcf62f70833a74b3ff8"
+    }
+  ]
+}
