@@ -1,6 +1,6 @@
 {
   "scope": "planning artifacts only; no Docker, Makefile, report rendering or formal model implementation tested",
-  "passed": 95,
+  "passed": 100,
   "failed": 0,
   "checks": [
     {
@@ -17,6 +17,14 @@
     },
     {
       "check": "local link PROJECT_PLAN.md -> planning/sources/outer-planets/project/rubric.md",
+      "passed": true
+    },
+    {
+      "check": "local link PROJECT_PLAN.md -> EXECUTION_LOG.md",
+      "passed": true
+    },
+    {
+      "check": "local link PROJECT_PLAN.md -> planning/FINAL_REVIEW.md",
       "passed": true
     },
     {
@@ -49,6 +57,10 @@
     },
     {
       "check": "local link REQUIREMENTS_AND_RUBRIC.md -> planning/sources/course_sources_manifest.json",
+      "passed": true
+    },
+    {
+      "check": "local link REQUIREMENTS_AND_RUBRIC.md -> EXECUTION_LOG.md",
       "passed": true
     },
     {
@@ -101,6 +113,14 @@
     },
     {
       "check": "local link planning/README.md -> validation.json",
+      "passed": true
+    },
+    {
+      "check": "local link planning/README.md -> FINAL_REVIEW.md",
+      "passed": true
+    },
+    {
+      "check": "local link planning/README.md -> ../EXECUTION_LOG.md",
       "passed": true
     },
     {

@@ -66,7 +66,7 @@ The whole project is organised as a Makefile. `config/analysis.R` fixes categori
 reference groups, formulas and seed. Short scripts separate source verification,
 cleaning, cohort creation, summaries, model fitting, CV and each figure. Report
 rendering does not refit models. Shared multi-output stages use a directory lock
-and re-check timestamps after acquiring it, so portable Make 3.81 and GNU Make can
+and re-check timestamps after acquiring it. Content-identical sibling outputs keep their timestamps during recovery; real input changes invalidate the stage once. Portable Make 3.81 and GNU Make can
 both rebuild missing outputs under `make -j2` without concurrent writers.
 
 ```bash
@@ -103,3 +103,5 @@ The final command should exit 0 when nothing needs rebuilding. Changing one figu
 script should rebuild that graphic and the reports; deleting a generated table
 should recreate its producing stage. `EXECUTION_LOG.md` records actual acceptance
 and any deviations from the original plan. No remote repository has been published.
+
+The independently reviewed calculations and corrections are recorded in `planning/FINAL_REVIEW.md`. The base/R package versions are locked; TeX packages are installed from the live TeX Live 2026 repository, so a future PDF need not be byte-identical.

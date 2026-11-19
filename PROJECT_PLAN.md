@@ -1,6 +1,6 @@
 # AI 使用、信任与职业威胁感：BIOS 611 Project Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** 基于本地 2025 Stack Overflow Developer Survey，研究开发者的 AI 使用行为、准确性信任和职业后果判断如何组合；用四张主图及预定模型呈现可核验的观察与条件关联，完成能从新克隆在 Docker 内用 Makefile 重建的报告。
 
@@ -10,7 +10,7 @@
 
 **Spec:** [REQUIREMENTS_AND_RUBRIC.md](REQUIREMENTS_AND_RUBRIC.md)、[annotated-DATASET_WRITEUP.pdf](annotated-DATASET_WRITEUP.pdf)（尤其第 3 页四个问题）、[课程 rubric 原文](planning/sources/outer-planets/project/rubric.md)。
 
-计划日期：2026-11-18（America/New_York）；已根据用户确认的 story flow 更新。**本次交付为计划及来源核对，下面的分析脚本、Dockerfile、Makefile 和最终报告均待实施。**
+计划日期：2026-11-18（America/New_York）；已根据用户确认的 story flow 更新。**执行状态：用户已授权执行，R 分析、四张主图、8 页 PDF / HTML 报告、Dockerfile 和 Makefile 均已生成。7 组行为测试及 20 项新克隆/重建验收通过，详见 [执行记录](EXECUTION_LOG.md) 和 [独立复核记录](planning/FINAL_REVIEW.md)。课程提交与展示另按老师安排。**
 
 ## 1. 研究主线与路线选择
 
@@ -39,7 +39,7 @@
 | 描述分析 + 两个 logistic 模型 + 小规模 CV | 直接对应四个问题；有可解释的方法和可验收的工程链 | **推荐主线** |
 | 再增加聚类、PCA、文本分析或 Shiny | 会扩大清洗和解释工作；核心变量大多为分类/有序量，不宜直接当连续数值做 PCA | 暂不纳入核心交付 |
 
-用户已确认 R 路线及上述叙事思路。本次更新计划，不自动进入正式分析实施。
+用户已确认 R 路线及上述叙事思路，并随后授权执行分析。以下保留方案与验收约定，执行结果见报告及记录。
 
 ### 范围
 
@@ -81,7 +81,7 @@
 
 ### 必须记录的纠正与不确定性
 
-1. **数据版本差异优先于正式分析。** 本地来自 writeup 指向的 Kaggle 下载；先记录 URL、下载时间（若可追溯）、ZIP/CSV 校验和。核对官方当前发布与本地文件是否为不同 release 或有不同筛选。不能任意删除 182 行来匹配官方人数，也不能直接宣称本地文件等同于官方分析样本。若差异仍不明，明确命名为“本地 Kaggle release”，全篇使用本地分母并披露差异；需要换版本时先更新人数及计划，不混用结果。参考 [官方方法页](https://survey.stackoverflow.co/2025/methodology)。
+1. **原始文件与官方结果人数差异。** 已核实：本地 CSV 与官方 StackExchange/Survey 2025 Git LFS 对象的 SHA-256 完全一致（见 `source_data/upstream_comparison.json`）。因此原始文件等同性已确认；49,191 原始行与官网 49,009 分析人数的差异原因仍未确认。下列原计划要求保留为来源处理原则： 本地来自 writeup 指向的 Kaggle 下载；先记录 URL、下载时间（若可追溯）、ZIP/CSV 校验和。核对官方当前发布与本地文件是否为不同 release 或有不同筛选。不能任意删除 182 行来匹配官方人数，也不能直接宣称本地文件等同于官方分析样本。若差异仍不明，明确命名为“本地 Kaggle release”，全篇使用本地分母并披露差异；需要换版本时先更新人数及计划，不混用结果。参考 [官方方法页](https://survey.stackoverflow.co/2025/methodology)。
 2. **未使用者也有信任回答。** AISelect 为“不使用且无计划”的 5,454 人中，5,380 人回答 AIAcc；不能把非使用者的信任回答误删为结构性缺失。图 2–4 主线按研究问题限定当前使用者，全部实际回答保留作对照，不以“非使用者没有回答资格”为由删除。
 3. **WorkExp 空白不全等于普通 non-response。** schema 和问卷第 6 页明确要求专业工作经验为 0 的人留空。保留 NA，不能把所有空白填 0，也不能把这些人当作随机丢失。主模型使用 YearsCode；WorkExp 作为敏感性变量。
 4. **当前 CSV 的 YearsCode / WorkExp 可解析为数值。** writeup 所说“存为文本”应改成“读取后显式核对并转换”，不能机械套用其他年份的字符串编码。预检最大值均为 100：标记异常/极端值，先不随意 winsorize。
@@ -228,25 +228,25 @@ final project/
   archive.zip                     # 已有原始压缩包，保留
   archive/                        # 已有原始 CSV/schema/问卷，保留
   planning/                       # 本次来源快照、预检脚本及记录
-  README.md                       # 待创建：项目与复现说明
-  Dockerfile                      # 待创建
-  Makefile                        # 待创建
-  .gitignore / .dockerignore      # 待创建
-  renv.lock                       # 待创建：R 依赖版本
-  config/analysis.R               # 待创建：字段映射、参考组、种子
-  source_data/README.md           # 待创建：来源、版本、数据获取方式
-  source_data/manifest.json       # 待创建：文件哈希和锁定状态
-  scripts/verify_data.R           # 待创建：数据可用性、哈希、schema 检查
-  scripts/clean_data.R            # 待创建：清洗数据和字典
-  scripts/make_cohorts.R          # 待创建：各图/模型人群和流失统计
-  scripts/summarize.R             # 待创建：图表汇总数据
-  scripts/fit_models.R            # 待创建：模型、诊断、标准化预测和对比
-  scripts/cross_validate.R        # 待创建：模型 1 的 OOF 预测与指标
-  scripts/fig01.R ... fig04.R     # 待创建：每个脚本生成一张主图
-  scripts/check_artifacts.R       # 待创建：数字、比例、人群一致性
-  report.Rmd                     # 待创建：不重复运行整条分析链
-  derived_data/ models/ tables/ figures/ logs/  # 待生成
-  report.pdf / report.html        # 待生成
+  README.md                       # 已创建：项目与复现说明
+  Dockerfile                      # 已创建
+  Makefile                        # 已创建
+  .gitignore / .dockerignore      # 已创建
+  renv.lock                       # 已创建：R 依赖版本
+  config/analysis.R               # 已创建：字段映射、参考组、种子
+  source_data/README.md           # 已创建：来源、版本、数据获取方式
+  source_data/manifest.json       # 已创建：文件哈希和锁定状态
+  scripts/verify_data.R           # 已创建：数据可用性、哈希、schema 检查
+  scripts/clean_data.R            # 已创建：清洗数据和字典
+  scripts/make_cohorts.R          # 已创建：各图/模型人群和流失统计
+  scripts/summarize.R             # 已创建：图表汇总数据
+  scripts/fit_models.R            # 已创建：模型、诊断、标准化预测和对比
+  scripts/cross_validate.R        # 已创建：模型 1 的 OOF 预测与指标
+  scripts/fig01.R ... fig04.R     # 已创建：每个脚本生成一张主图
+  scripts/check_artifacts.R       # 已创建：数字、比例、人群一致性
+  report.Rmd                     # 已创建：不重复运行整条分析链
+  derived_data/ models/ tables/ figures/ logs/  # 已生成
+  report.pdf / report.html        # 已生成
 ```
 
 依赖图：
@@ -288,7 +288,7 @@ docker build . -t bios611-ai-survey
 docker run --rm -v "$PWD":/project -w /project bios611-ai-survey make report.pdf
 ```
 
-这些是**未来目标命令**，当前还没有对应 Dockerfile，尚未运行验证。
+这些命令已在固定镜像及新克隆目录运行验证；AMD64 镜像在本机 ARM Docker 上使用仿真。
 
 - **推荐数据交付方式：将现有 archive.zip（17,790,333 bytes，约 17.0 MiB）作为压缩源文件一次性纳入 Git**，同时提交来源说明、ZIP 及其三个 entries 的校验和。解压后的约 134.4 MiB CSV、其他解压输入和派生产物由 `.gitignore` 排除；不重复提交 ZIP 与完整 CSV。报告中归属 Stack Overflow，并说明 Kaggle release 来源。
 - 新克隆的默认入口是 Git 内的 `archive.zip`，Makefile 校验并解压得到 archive/，因此不依赖 Kaggle 登录或不稳定下载链接。README 仍提供上游来源以满足 rubric。若仓库文件政策不允许约 17 MiB ZIP，才切换为明确固定版本的外部下载方案并重新做新克隆验收。本次不执行任何远端发布。
@@ -314,10 +314,10 @@ docker run --rm -v "$PWD":/project -w /project bios611-ai-survey make report.pdf
 
 **接口：** 输入 archive 原文件和 schema；输出 `logs/data_validation.json`（来源、SHA-256、rows、columns、unique IDs、required columns、版本状态）。后续任务必须以这里锁定的版本为准。
 
-- [ ] 核对本地 49,191 与官方 49,009 的 release/筛选差异；记录可核实事实和剩余不确定性。
-- [ ] 选择并记录新克隆获取相同数据的可执行步骤；若换 release，同步更新本计划中的预检人数。
-- [ ] 加入校验：重复或缺失 ID、缺必需字段、哈希不同均明确失败并提示原因；用临时小型 fixture 或临时输入副本验证这些失败路径，保持 archive 只读。
-- [ ] 运行数据校验，人工确认输出与当前源文件一致；建立有意义的初始提交（不加入大 CSV）。
+- [x] 核对本地 49,191 与官方 49,009 的 release/筛选差异；记录可核实事实和剩余不确定性。
+- [x] 选择并记录新克隆获取相同数据的可执行步骤；若换 release，同步更新本计划中的预检人数。
+- [x] 加入校验：重复或缺失 ID、缺必需字段、哈希不同均明确失败并提示原因；用临时小型 fixture 或临时输入副本验证这些失败路径，保持 archive 只读。
+- [x] 运行数据校验，人工确认输出与当前源文件一致；建立有意义的初始提交（不加入大 CSV）。
 
 **完成标准：** 数据来源、版本、分发/获取方式和样本分母可以解释；新目录不依赖本机隐含文件。
 
@@ -327,11 +327,11 @@ docker run --rm -v "$PWD":/project -w /project bios611-ai-survey make report.pdf
 
 **接口：** 输入锁定 CSV/schema/config；输出 `derived_data/survey_clean.rds`（一人一行）、`derived_data/cohorts.rds`（各 cohort 的 ID/变量）、`tables/cohort_flow.csv`、`tables/variable_dictionary.csv`、`tables/selection_comparison.csv`。
 
-- [ ] 先写针对真实风险的少量断言/fixture：NA 不变成 No；Unsure 保留；中立不被标作 distrust；WorkExp 空白不填 0；非使用者的 AIAcc 不被误删。
-- [ ] 实施第 4 节映射和 factor 参考组；记录任何未知新标签，未知标签不得被静默改成 NA。
-- [ ] 生成每个人群入选/排除人数及主变量分布，核对与源数据预检差异；图 2–4 主线 cohort 必须是 U 的子集，D2_all/D4_all 独立标记为对照。
-- [ ] 比较 D2/D3/D4 与其来源 U 的经验、身份和使用频率分布；比较 M1/M2 入选及排除者的对应分布，输出 `tables/selection_comparison.csv`（source_cohort、included/excluded、variable、level、n、pct）。该表用于识别可见的样本选择变化，不能证明缺失可忽略。
-- [ ] 运行检查；字典解释每个清洗变量和原始列关系；提交这一个完整阶段。
+- [x] 先写针对真实风险的少量断言/fixture：NA 不变成 No；Unsure 保留；中立不被标作 distrust；WorkExp 空白不填 0；非使用者的 AIAcc 不被误删。
+- [x] 实施第 4 节映射和 factor 参考组；记录任何未知新标签，未知标签不得被静默改成 NA。
+- [x] 生成每个人群入选/排除人数及主变量分布，核对与源数据预检差异；图 2–4 主线 cohort 必须是 U 的子集，D2_all/D4_all 独立标记为对照。
+- [x] 比较 D2/D3/D4 与其来源 U 的经验、身份和使用频率分布；比较 M1/M2 入选及排除者的对应分布，输出 `tables/selection_comparison.csv`（source_cohort、included/excluded、variable、level、n、pct）。该表用于识别可见的样本选择变化，不能证明缺失可忽略。
+- [x] 运行检查；字典解释每个清洗变量和原始列关系；提交这一个完整阶段。
 
 **完成标准：** 所有人群人数能追溯到原始 ID；四张图不共用一个错误的“全表删缺失样本”。
 
@@ -341,11 +341,11 @@ docker run --rm -v "$PWD":/project -w /project bios611-ai-survey make report.pdf
 
 **接口：** 输入 clean/cohorts；输出各图 `tables/figNN_data.csv`（至少 cohort、group、response、n、denominator、pct）、`tables/joint_response_patterns.csv`（pattern_id、cohort、numerator、denominator、estimate、lower、upper、ci_method、joint_n、joint_denominator、joint_pct）和前两张 PNG。预定组合定义见第 5 节，三项均须输出。
 
-- [ ] 校验互斥且穷尽的类别分组百分比和为 100%（允许舍入误差）；热图按行归一化，计数与 cohort 对得上。三项条件组合比例不相加；检查分子 ID 是分母 ID 的子集、分母正确，零分母标不可估计。
-- [ ] 用小型配对 fixture 检查：保持两个题目的边际分布不变、改变 ID 配对时，同人组合计数能够变化，避免仅凭边际比例计算重叠。
-- [ ] 生成图 1 与图 2；图 2 使用 U 内 paired sample，显示 AISent 的 Unsure 行，展示 favorable_distrust 的实际分子/分母和区间；D2_all 保留作附录对照。
-- [ ] 查看实际图形；修正拥挤标签、颜色、图例和图注，不依据结果方向重定义样本。
-- [ ] 将两张图及来源分母说明接入报告草稿；提交阶段代码。
+- [x] 校验互斥且穷尽的类别分组百分比和为 100%（允许舍入误差）；热图按行归一化，计数与 cohort 对得上。三项条件组合比例不相加；检查分子 ID 是分母 ID 的子集、分母正确，零分母标不可估计。
+- [x] 用小型配对 fixture 检查：保持两个题目的边际分布不变、改变 ID 配对时，同人组合计数能够变化，避免仅凭边际比例计算重叠。
+- [x] 生成图 1 与图 2；图 2 使用 U 内 paired sample，显示 AISent 的 Unsure 行，展示 favorable_distrust 的实际分子/分母和区间；D2_all 保留作附录对照。
+- [x] 查看实际图形；修正拥挤标签、颜色、图例和图注，不依据结果方向重定义样本。
+- [x] 将两张图及来源分母说明接入报告草稿；提交阶段代码。
 
 **完成标准：** 两图能被没有看过原始数据的人读懂，表内数字可重算。
 
@@ -355,13 +355,13 @@ docker run --rm -v "$PWD":/project -w /project bios611-ai-survey make report.pdf
 
 **接口：** 输入 cohorts/config；输出 `models/trust_glm.rds`、`models/threat_glm.rds`、`tables/model_coefficients.csv`（model、term、reference、OR、CI、n）、`tables/model_diagnostics.csv`、`tables/model_sample_descriptives.csv`、`tables/adjusted_probabilities.csv`（model、cohort、outcome、conditioning、exposure、level、estimate、lower、upper、n、interval_method）、`tables/adjusted_contrasts.csv`（同一标准化 cohort、比较类别、reference、百分点差异及 CI）、`tables/cv_metrics.csv`、`derived_data/oof_predictions.csv`、后两张图及敏感性摘要表。
 
-- [ ] 校验模型 outcome 和因子参考组；检查 outcome 两类都存在、模型收敛、估计有限且预测在 [0,1]。
-- [ ] 拟合两个预定模型，保存模型对象与诊断；遇分离/稀疏警告先检查编码和交叉表；输出两个人群内原始分布和协变量组合支持人数。
-- [ ] 在固定的 M1/M2 标准化分布上生成平均预测概率及预定百分点对比，按第 6 节 delta method 构建区间；检查概率和区间在 [0,1]、估计/SE 有限，参考类别自比较差为 0，直接逐行预测平均值与输出一致。M2 输出显式标记条件于 Yes/No 确定回答者。
-- [ ] 完成五折 CV：每个 ID 恰好一次 OOF、每折训练和测试 ID 无交集；测试 factor levels 预先可识别，合法输入不产生 NA 预测。baseline 只用对应训练折 prevalence。
-- [ ] 生成图 3/4：A 展示完整类别分布及预定同人组合，B 展示调整后概率与区间，图注给出预定百分点差异。说明 A/B 样本数与 estimand；OR 放补充表，CV 放辅助表；D4_all 保留作附录对照。
-- [ ] 完成职业开发者子集（MainBranch 变成常数，公式移除该项）及排除 YearsCode>60 两项核心敏感性分析。Age、WorkExp、M2_allthreat outcome 编码为扩展；报告实际做了哪些、各自人群与结论变化，不只保留支持主叙事的结果。
-- [ ] 运行分析检查并提交模型阶段代码；不把预测指标较弱当成需要不断换算法的理由。
+- [x] 校验模型 outcome 和因子参考组；检查 outcome 两类都存在、模型收敛、估计有限且预测在 [0,1]。
+- [x] 拟合两个预定模型，保存模型对象与诊断；遇分离/稀疏警告先检查编码和交叉表；输出两个人群内原始分布和协变量组合支持人数。
+- [x] 在固定的 M1/M2 标准化分布上生成平均预测概率及预定百分点对比，按第 6 节 delta method 构建区间；检查概率和区间在 [0,1]、估计/SE 有限，参考类别自比较差为 0，直接逐行预测平均值与输出一致。M2 输出显式标记条件于 Yes/No 确定回答者。
+- [x] 完成五折 CV：每个 ID 恰好一次 OOF、每折训练和测试 ID 无交集；测试 factor levels 预先可识别，合法输入不产生 NA 预测。baseline 只用对应训练折 prevalence。
+- [x] 生成图 3/4：A 展示完整类别分布及预定同人组合，B 展示调整后概率与区间，图注给出预定百分点差异。说明 A/B 样本数与 estimand；OR 放补充表，CV 放辅助表；D4_all 保留作附录对照。
+- [x] 完成职业开发者子集（MainBranch 变成常数，公式移除该项）及排除 YearsCode>60 两项核心敏感性分析。Age、WorkExp、M2_allthreat outcome 编码为扩展；报告实际做了哪些、各自人群与结论变化，不只保留支持主叙事的结果。
+- [x] 运行分析检查并提交模型阶段代码；不把预测指标较弱当成需要不断换算法的理由。
 
 **完成标准：** 每项模型结论有相应数据、人群、编码、诊断和图/表支撑；CV 没有数据泄漏。
 
@@ -371,13 +371,13 @@ docker run --rm -v "$PWD":/project -w /project bios611-ai-survey make report.pdf
 
 **接口：** 前面任务的真实文件作为依赖；输出 `report.pdf`、`report.html` 和 `logs/build_validation.md`。Makefile 的目标和依赖遵循第 7 节。
 
-- [ ] README 写清项目、data acquisition、build/run、report、developer workflow 和每个目录的职责。
-- [ ] 构建依赖完整的容器；第一次端到端构建尽量在 Task 2 就启动，避免最后发现 PDF 工具链缺失。
-- [ ] 完成正文和图注，约 6–8 页可作为排版目标（非课程硬要求）；引用原始数据及方法来源。逐段区分观察、条件关联与机制假说，核对正文组合比例、百分点差异和区间与对应表格一致；不使用未经验证的心理标签。
-- [ ] 在指定目录内创建全新验收子目录 `_repro_check/`（忽略其自身），从项目 Git 克隆，按 README 获取数据并在容器内 `make clean` → `make check` → `make report.pdf`。
-- [ ] 第二次 make 不重复构建；修改 config 会触发相关下游，修改单个 figure 脚本只重建相关图与报告；删除一个生成输出后可以恢复；`make -j2 report.pdf` 无重复写入。记录命令和 exit code。
-- [ ] 视觉检查最终 PDF 的全部页面，核对四张主图、图注、数字、引用和结尾；`make clean` 不删除原始资料。
-- [ ] 确认提交历史和 `.gitignore`；按老师实际提交入口交付 Git URL/报告，发布前再执行对应授权操作。
+- [x] README 写清项目、data acquisition、build/run、report、developer workflow 和每个目录的职责。
+- [x] 构建依赖完整的容器；第一次端到端构建尽量在 Task 2 就启动，避免最后发现 PDF 工具链缺失。
+- [x] 完成正文和图注，约 6–8 页可作为排版目标（非课程硬要求）；引用原始数据及方法来源。逐段区分观察、条件关联与机制假说，核对正文组合比例、百分点差异和区间与对应表格一致；不使用未经验证的心理标签。
+- [x] 在指定目录内创建全新验收子目录 `_repro_check/`（忽略其自身），从项目 Git 克隆，按 README 获取数据并在容器内 `make clean` → `make check` → `make report.pdf`。
+- [x] 第二次 make 不重复构建；修改 config 会触发相关下游，修改单个 figure 脚本只重建相关图与报告；删除一个生成输出后可以恢复；`make -j2 report.pdf` 无重复写入。记录命令和 exit code。
+- [x] 视觉检查最终 PDF 的全部页面，核对四张主图、图注、数字、引用和结尾；`make clean` 不删除原始资料。
+- [ ] 按老师实际提交入口交付远端 Git URL/报告并完成展示；本地提交历史和 `.gitignore` 已核验，远端发布待用户后续安排。
 
 **完成标准：** 满足 [rubric 对照清单](REQUIREMENTS_AND_RUBRIC.md)；新克隆可复现；报告结论与实际分析一致。
 
@@ -400,7 +400,7 @@ docker run --rm -v "$PWD":/project -w /project bios611-ai-survey make report.pdf
 
 ## 11. 建议日程与优先级
 
-以 **12 月 2 日前冻结可提交版本** 为内部目标；最终截止 12 月 3 日。展示场次按课程安排确认。
+原建议日程如下。分析与本地复现已提前完成；课程最终截止仍为 12 月 3 日，个人展示及提交方式按课程安排确认。
 
 | 日期 | 重点 | 里程碑 |
 |---|---|---|
@@ -417,17 +417,25 @@ docker run --rm -v "$PWD":/project -w /project bios611-ai-survey make report.pdf
 
 ## 12. 最终逐项自检
 
-- [ ] Git 仓库可克隆，提交有阶段意义，`.gitignore` 正确。
-- [ ] README 五部分齐全：项目、Docker、报告、开发、数据。
-- [ ] Docker 包含实际所需依赖，Makefile 能构建中间产物和报告。
-- [ ] phony clean、真实依赖、增量构建和干净重建通过。
-- [ ] 数据介绍深入且版本差异、缺失机制和有效分母透明。
-- [ ] 四张主图形成行为背景、评价组合、使用强度与信任、职业后果判断的故事；图 2–4 主线为当前使用者，全体答卷对照单独标记。
-- [ ] 三项同人回答组合从配对 ID 计算，条件比例与联合比例分母清楚；不由总体边际比例推断重叠。
-- [ ] 主模型图报告调整后概率、百分点差异及区间；OR、CV 为完整辅助结果，未混淆概率与 odds。
-- [ ] 观察、条件关联和机制假说分层写作；预定分析完整报告，探索性分析另行标记。
-- [ ] 清楚使用 1–2 项课堂方法，说明编码、诊断及适用范围。
-- [ ] 结尾有结论、局限和后续方向；无因果或总体外推越界。
-- [ ] 在新克隆/容器中得到最终报告并逐页查看。
+- [x] Git 仓库可克隆，提交有阶段意义，`.gitignore` 正确。
+- [x] README 五部分齐全：项目、Docker、报告、开发、数据。
+- [x] Docker 包含实际所需依赖，Makefile 能构建中间产物和报告。
+- [x] phony clean、真实依赖、增量构建和干净重建通过。
+- [x] 数据介绍深入且版本差异、缺失机制和有效分母透明。
+- [x] 四张主图形成行为背景、评价组合、使用强度与信任、职业后果判断的故事；图 2–4 主线为当前使用者，全体答卷对照单独标记。
+- [x] 三项同人回答组合从配对 ID 计算，条件比例与联合比例分母清楚；不由总体边际比例推断重叠。
+- [x] 主模型图报告调整后概率、百分点差异及区间；OR、CV 为完整辅助结果，未混淆概率与 odds。
+- [x] 观察、条件关联和机制假说分层写作；预定分析完整报告，探索性分析另行标记。
+- [x] 清楚使用 1–2 项课堂方法，说明编码、诊断及适用范围。
+- [x] 结尾有结论、局限和后续方向；无因果或总体外推越界。
+- [x] 在新克隆/容器中得到最终报告并逐页查看。
 
-以上复选框均用于未来实施；本次只完成计划、rubric 定位和数据预检。
+以上复选框按实际执行状态更新。分析、报告和本地复现已完成；课程远端提交和展示尚未执行。TeX 包来自滚动的 TeX Live 2026 仓库，基础镜像和 R 包版本已锁定，未来 PDF 字节不保证完全一致；具体记录见 EXECUTION_LOG.md。
+
+## 13. 实际执行摘要
+
+- 产物：`report.pdf`（8 页）、`report.html`（内嵌四图）、`RESULTS_SUMMARY_ZH.md`、四张 300 dpi PNG、完整 CSV 表和模型对象。
+- 两个主模型与十个预定敏感性模型均收敛；WorkExp 替代模型从实际需要的变量选人，样本分别为 24,292 / 18,909。
+- 独立复核重新计算了全部主要人群、配对计数、标准化概率梯度和 OOF 预测；相关问题均已修正，无遗留复核项。
+- 新克隆完成压缩包解压、7 组测试、并行 PDF/HTML、缺失同阶段表格与运行记录恢复、单图恢复、配置及单图脚本变化后的增量重建，共 20 项命令检查通过。
+- 原始 PDF/ZIP/CSV/schema 未改动；本地 Git 分支 `analysis/ai-trust` 保存阶段提交。

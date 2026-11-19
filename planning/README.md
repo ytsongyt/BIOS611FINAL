@@ -24,4 +24,4 @@
 
 额外的外部依据：[Stack Overflow 2025 官方方法页](https://survey.stackoverflow.co/2025/methodology)，核对日期 2026-11-18：官方分析 49,009 人；本地文件 49,191 行，差异原因尚未核实。官方页说明招募渠道和调查时间，本计划未下载另一份完整原始数据来替换现有文件。
 
-正式项目尚未初始化 Git、构建 Docker 或拟合模型；`PROJECT_PLAN.md` 的文件树和命令均指未来实施。
+正式项目现已执行：Git、Docker、R 分析及 PDF/HTML 报告均已生成并验证。本目录的来源预检资料保留为历史依据；正式流水线请使用项目根目录 Makefile。另见 [独立复核记录](FINAL_REVIEW.md) 和 [实际执行记录](../EXECUTION_LOG.md)。
