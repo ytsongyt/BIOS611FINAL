@@ -3,7 +3,7 @@ library(dplyr);library(tidyr)
 ensure_dirs('tables')
 c <- readRDS('derived_data/cohorts.rds')
 use_map <- setNames(c('Monthly / infrequently','Weekly','Daily','Plan to use','No plans'),AISELECT_LEVELS)
-write <- function(x,path)readr::write_csv(x,file.path('tables',path))
+write <- function(x,path)write_csv_stable(x,file.path('tables',path))
 x <- c$D1
 write(response_table(x,x$coding_exp_group,use_map[x$AISelect],'D1',unname(use_map)),'fig01_data.csv')
 write(response_table(x,rep('All',nrow(x)),use_map[x$AISelect],'D1',unname(use_map)),'adoption_overall.csv')

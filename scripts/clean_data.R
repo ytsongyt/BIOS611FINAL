@@ -7,4 +7,4 @@ d <- readr::read_csv('archive/survey_results_public.csv',na=c('NA',''),
  AISent=readr::col_character(),AIAcc=readr::col_character(),AIThreat=readr::col_character()),progress=FALSE)
 if(nrow(readr::problems(d))) stop('CSV parse problems; inspect source')
 d <- clean_survey(d)
-saveRDS(d,'derived_data/survey_clean.rds')
+saveRDS_stable(d,'derived_data/survey_clean.rds')

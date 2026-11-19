@@ -10,7 +10,7 @@ expect_error <- function(expr) {
 expect_error(validate_records(rbind(good,good[1,]),c('ResponseId','AISelect')))
 expect_error(validate_records(transform(good,ResponseId=c(1L,NA)),c('ResponseId','AISelect')))
 expect_error(validate_records(good,'AIAcc'))
-p <- tempfile(tmpdir='logs'); writeLines('original',p)
+p <- tempfile(); writeLines('original',p)
 h <- digest::digest(file=p,algo='sha256')
 verify_hash(p,h); writeLines('changed',p)
 expect_error(verify_hash(p,h)); unlink(p)

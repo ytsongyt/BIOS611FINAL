@@ -15,9 +15,9 @@ run <- function(name,d,formula,exposure,reference,conditioning,primary=FALSE) {
   diagnostics[[name]] <<- data.frame(model=name,n=nrow(d),events=sum(y),converged=m$converged,
     max_abs_beta=max(abs(coef(m))),max_se=max(sqrt(diag(vcov(m)))),min_prediction=min(fitted(m)),max_prediction=max(fitted(m)),AIC=AIC(m))
   if(primary) {
-    saveRDS(m,paste0('models/',name,'_glm.rds'))
+    saveRDS_stable(m,paste0('models/',name,'_glm.rds'))
     raw[[name]] <<- response_table(d,d[[exposure]],ifelse(y==1,'Yes','No'),if(name=='trust')'M1' else 'M2',c('No','Yes')) %>% mutate(model=name)
-    counts <- d %>% count(use_frequency,coding_exp_group,MainBranch,trust_level,.drop=FALSE)
+    counts <- if(name=='trust') d %>% count(use_frequency,coding_exp_group,MainBranch,.drop=FALSE) else d %>% count(use_frequency,coding_exp_group,MainBranch,trust_level,.drop=FALSE)
     support[[name]] <<- mutate(counts,model=name)
   }
   invisible(m)
@@ -35,8 +35,7 @@ for(target in c('trust','threat')) {
   run(paste0(target,'_experience_le60'),d[!d$experience_extreme,,drop=FALSE],f,exposure,ref,cond)
   age <- d[!is.na(d$Age) & d$Age!='Prefer not to say',,drop=FALSE]
   run(paste0(target,'_plus_age'),age,update(f,.~.+Age),exposure,ref,cond)
-  work <- d[!is.na(d$WorkExp) & d$WorkExp>=0 & d$WorkExp<=100 & d$WorkExp==floor(d$WorkExp),,drop=FALSE]
-  work$coding_exp_group <- cut(work$WorkExp,breaks=c(-Inf,5,10,20,Inf),right=FALSE,labels=EXP_LEVELS)
+  work <- work_experience_cohort(c[[if(target=='trust')'D3' else 'D4']],target)
   run(paste0(target,'_work_experience'),work,f,exposure,ref,paste(cond,'WorkExp replaces coding experience; blank zero years not imputed'))
 }
 u <- c$M2_allthreat
@@ -44,7 +43,7 @@ u$threat_binary <- as.integer(u$AIThreat=='Yes')
 run('threat_yes_vs_rest',u,FORMULA_THREAT,'trust_level',TRUST_MODEL[1],'Current users; Yes vs No/unsure')
 u$threat_binary <- as.integer(u$AIThreat=='No')
 run('threat_no_vs_rest',u,FORMULA_THREAT,'trust_level',TRUST_MODEL[1],'Current users; No vs Yes/unsure')
-write <- function(x,p)readr::write_csv(x,paste0('tables/',p))
+write <- function(x,p)write_csv_stable(x,paste0('tables/',p))
 primary <- c('trust','threat')
 write(bind_rows(coeff[primary]),'model_coefficients.csv')
 write(bind_rows(probs[primary]),'adjusted_probabilities.csv')

@@ -18,6 +18,6 @@ for(k in 1:5) {
 p <- bind_rows(oof)
 stopifnot(nrow(p)==nrow(d),!anyDuplicated(p$ResponseId),setequal(p$ResponseId,d$ResponseId))
 metrics[[6]] <- data.frame(fold='OOF pooled',n=nrow(p),auc=as.numeric(pROC::auc(pROC::roc(p$y,p$p,levels=c(0,1),direction='<',quiet=TRUE))),brier=mean((p$p-p$y)^2),baseline_brier=mean((p$baseline_p-p$y)^2))
-readr::write_csv(p,'derived_data/oof_predictions.csv')
-readr::write_csv(bind_rows(metrics),'tables/cv_metrics.csv')
+write_csv_stable(p,'derived_data/oof_predictions.csv')
+write_csv_stable(bind_rows(metrics),'tables/cv_metrics.csv')
 print(bind_rows(metrics))

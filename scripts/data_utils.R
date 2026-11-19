@@ -46,3 +46,13 @@ make_cohorts <- function(d) {
     M2=m2all & !is.na(d$threat_binary),M2_allthreat=m2all)
   lapply(masks,function(i)d[i,,drop=FALSE])
 }
+stable_file_writer <- function(path,writer) {
+  ensure_dirs(dirname(path));tmp <- tempfile(pattern='.pending-',tmpdir=dirname(path))
+  on.exit(unlink(tmp),add=TRUE)
+  writer(tmp)
+  same <- file.exists(path) && identical(digest::digest(file=path,algo='sha256'),digest::digest(file=tmp,algo='sha256'))
+  if(!same && !file.rename(tmp,path)) stop('Cannot replace generated artifact: ',path)
+  invisible(path)
+}
+write_csv_stable <- function(x,file,...) stable_file_writer(file,function(tmp)readr::write_csv(x,tmp,...))
+saveRDS_stable <- function(object,file,...) stable_file_writer(file,function(tmp)saveRDS(object,tmp,...))

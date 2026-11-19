@@ -11,12 +11,20 @@ until mkdir "$lock" 2>/dev/null; do
 done
 trap 'rmdir "$lock"' EXIT
 trap 'exit 1' HUP INT TERM
-needs=0
-if [ ! -e "$target" ]; then needs=1; fi
-for input in "$@"; do
-  if [ "$input" -nt "$target" ]; then needs=1; fi
+outputs="${STAGE_OUTPUTS:-$target}"
+needs=0; stale=0
+for output in $outputs; do
+  if [ ! -e "$output" ]; then needs=1; continue; fi
+  for input in "$@"; do
+    if [ "$input" -nt "$output" ]; then needs=1; stale=1; fi
+  done
 done
 if [ "$needs" -eq 1 ]; then
   "${RSCRIPT:-Rscript}" --vanilla "$script"
+  # Real input changes invalidate every output once; missing-only recovery keeps
+  # byte-identical siblings' mtimes, so already-checked consumers remain current.
+  if [ "$stale" -eq 1 ]; then
+    for output in $outputs; do test -e "$output"; touch "$output"; done
+  fi
 fi
 test -e "$target"

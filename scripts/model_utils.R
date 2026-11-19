@@ -40,3 +40,12 @@ fit_checked <- function(formula,data) {
   if(any(abs(coef(m))>15) || any(sqrt(diag(vcov(m)))>10)) stop('Potential separation: inspect sparse tables')
   m
 }
+work_experience_cohort <- function(data,target=c('trust','threat')) {
+  target <- match.arg(target)
+  valid <- !is.na(data$WorkExp) & is.finite(data$WorkExp) & data$WorkExp>=0 & data$WorkExp<=100 & data$WorkExp==floor(data$WorkExp)
+  valid <- valid & !is.na(data$use_frequency) & !is.na(data$MainBranch) & !is.na(data$trust_binary)
+  if(target=='threat') valid <- valid & !is.na(data$threat_binary)
+  d <- data[valid,,drop=FALSE]
+  d$coding_exp_group <- cut(d$WorkExp,breaks=c(-Inf,5,10,20,Inf),right=FALSE,labels=EXP_LEVELS)
+  d
+}

@@ -1,0 +1,7 @@
+source('config/analysis.R');source('scripts/data_utils.R');source('scripts/model_utils.R')
+stopifnot(exists('work_experience_cohort'))
+f <- data.frame(ResponseId=1:4,MainBranch=BRANCH_LEVELS[1],Age=AGE_LEVELS[2],YearsCode=c(NA,5,100,2),WorkExp=c(3,NA,8,100.5),AISelect=USE_RAW[3],AISent='Favorable',AIAcc=c('Somewhat trust','Neither trust nor distrust','Highly distrust','Highly trust'),AIThreat=c('Yes','No','I\'m not sure','No'))
+d <- clean_survey(f)
+a <- work_experience_cohort(d,'trust');b <- work_experience_cohort(d,'threat')
+stopifnot(identical(a$ResponseId,c(1L,3L)),identical(b$ResponseId,1L),is.na(a$YearsCode[1]),as.character(a$coding_exp_group[1])=='0-4')
+cat('PASS: WorkExp replacement includes valid respondents with missing YearsCode\n')

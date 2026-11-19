@@ -22,7 +22,7 @@ header-includes:
 knitr::opts_chunk$set(echo=FALSE,message=FALSE,warning=FALSE,fig.align='center',out.width='100%')
 library(dplyr)
 rd <- function(n) readr::read_csv(paste0('tables/',n,'.csv'),show_col_types=FALSE)
-flow <- rd('cohort_flow'); pat <- rd('joint_response_patterns'); pr <- rd('adjusted_probabilities'); ct <- rd('adjusted_contrasts'); cv <- rd('cv_metrics')
+marginals <- rd('attitude_trust_marginals'); flow <- rd('cohort_flow'); pat <- rd('joint_response_patterns'); pr <- rd('adjusted_probabilities'); ct <- rd('adjusted_contrasts'); cv <- rd('cv_metrics')
 fmt <- function(x) format(x,big.mark=',',trim=TRUE,scientific=FALSE)
 pct <- function(x) sprintf('%.1f%%',100*x)
 pp <- function(x) sprintf('%.1f',x)
@@ -103,7 +103,7 @@ page()
 knitr::include_graphics('figures/fig02_sentiment_trust.png')
 ```
 
-Within the same 26,102 paired respondents, **72.6% expressed favorable/very favorable sentiment**, while **39.3% somewhat/highly trusted accuracy**. These are different questions, not interchangeable scores on one psychological scale; their numeric ratings are not subtracted.
+Within the same 26,102 paired respondents, **`r sprintf("%.1f%%",marginals$pct[marginals$measure=="Favorable / very favorable"])` expressed favorable/very favorable sentiment**, while **`r sprintf("%.1f%%",marginals$pct[marginals$measure=="Somewhat / highly trust"])` somewhat/highly trusted accuracy**. These are different questions, not interchangeable scores on one psychological scale; their numeric ratings are not subtracted.
 
 More directly, `r fmt(favorable$numerator)` of `r fmt(favorable$denominator)` favorable respondents explicitly distrusted accuracy: **`r pct(favorable$estimate)`** (95% Wilson CI `r pct(favorable$lower)` to `r pct(favorable$upper)`). This group constitutes `r sprintf('%.1f%%',favorable$joint_pct)` of the paired current-user sample. The calculation verifies co-occurrence within the same respondent.
 
