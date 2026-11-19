@@ -52,7 +52,7 @@ ZIP, extracted source data, provenance and planning materials.
 
 - `report.Rmd`: English report source in Background, Methods, Results and Discussion format; reads completed analysis artifacts.
 - `report.pdf` / `report.html`: generated report with four main figures, presented in findings-led order: career threat, favorability/trust, frequency/trust, then adoption context. The report numbers these as Figures 1-4; pipeline filenames retain their original numbering.
-- `figures/fig01_ai_use.png` through `fig04_trust_threat.png`: 300 dpi graphics.
+- `figures/fig01_ai_use.png` through `fig04_trust_threat.png`: 300 dpi graphics. Figure 2 uses the adopted paired-flow presentation; ribbon widths encode observed paired counts, with explicit distrust highlighted among favorable respondents.
 - `tables/`: denominators, paired patterns, standardized predictions and contrasts,
   full OR coefficients, diagnostics, selection comparisons and sensitivities.
 - `models/`: primary trust and threat logistic model objects.

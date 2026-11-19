@@ -41,7 +41,7 @@ $(CV_OUTPUTS): derived_data/cohorts.rds scripts/cross_validate.R scripts/model_u
 
 figures/fig01_ai_use.png: tables/fig01_data.csv tables/adoption_overall.csv scripts/fig01.R scripts/plot_utils.R config/analysis.R
 	@$(RSCRIPT) --vanilla scripts/fig01.R
-figures/fig02_sentiment_trust.png: tables/fig02_data.csv tables/attitude_trust_marginals.csv tables/joint_response_patterns.csv scripts/fig02.R scripts/plot_utils.R scripts/summary_utils.R config/analysis.R
+figures/fig02_sentiment_trust.png: tables/fig02_data.csv tables/joint_response_patterns.csv scripts/fig02.R scripts/plot_utils.R config/analysis.R
 	@$(RSCRIPT) --vanilla scripts/fig02.R
 figures/fig03_use_trust.png: tables/fig03_data.csv tables/adjusted_probabilities.csv tables/adjusted_contrasts.csv tables/joint_response_patterns.csv scripts/fig03.R scripts/plot_utils.R config/analysis.R
 	@$(RSCRIPT) --vanilla scripts/fig03.R

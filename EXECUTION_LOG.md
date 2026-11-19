@@ -44,3 +44,10 @@ Plan: PROJECT_PLAN.md. All work stays in this project directory.
 - Fixed-container PDF/HTML build and immediate incremental check passed. All eight pages were rendered and inspected; the final PDF has no off-page text, and HTML includes four embedded figures.
 - All 25 statistical CSV/model artifacts and four graphics are byte-identical to their pre-edit versions. No analytical code, cohort definitions or uncertainty calculations changed. Prior seven-file tests and 20-command fresh-clone acceptance were not repeated for this editorial-only revision.
 - Evidence: planning/editorial_rewrite_2026-11-19/REVISION.md and logs/editorial_rewrite_validation.json. Earlier source and rendered reports are preserved in the ignored before/ directory.
+
+## November 19, 2026: adopted paired-flow Figure 2
+
+- User selected candidate 01. Replaced the formal Figure 2 presentation with a count-preserving paired flow, retaining the 26,102-person cohort and the 4,732/18,948 explicit-distrust proportion with its original Wilson CI.
+- Integrated the figure into scripts/fig02.R and existing Makefile dependencies, without requiring the exploratory folder or any new package. Updated Methods and the figure caption for the grouped display and removed the obsolete marginal-interval-panel description.
+- Verification passed: fixed-container PDF/HTML build, immediate incremental check, all seven existing behavioural test files, unchanged hashes for all 25 statistical artifacts and the other three figures. The eight-page report was rendered and visually checked; no off-page text was detected. The HTML embeds the selected Figure 2 exactly.
+- Evidence: planning/paired_flow_adoption_2026-11-19/REVISION.md and logs/paired_flow_adoption_validation.json. Prior report and Figure 2 versions are preserved in ignored before/.

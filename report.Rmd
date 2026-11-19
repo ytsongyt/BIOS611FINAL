@@ -65,7 +65,7 @@ x <- flow %>% filter(cohort %in% c('D1','U','D2','D3','M1','D4','M2')) %>%
 knitr::kable(x,format.args=list(big.mark=','),caption='Analysis populations. Groups overlap; counts are not additive.')
 ```
 
-Trust retains five response categories in descriptive figures. The trust model compares somewhat/highly trust with neutral/distrust; explicit distrust is reported separately and excludes neutral answers. Favorability combines Favorable and Very favorable. The primary threat model compares Yes with No, while descriptive results retain Yes, No, and I'm not sure. Missing responses remain missing throughout.
+Use-frequency descriptives retain all five trust categories; the paired-flow figure groups them as trust, neutral, and explicit distrust. The trust model compares somewhat/highly trust with neutral/distrust; explicit distrust is reported separately and excludes neutral answers. Favorability combines Favorable and Very favorable. The primary threat model compares Yes with No, while descriptive results retain Yes, No, and I'm not sure. Missing responses remain missing throughout.
 
 Coding experience is grouped as 0-4, 5-9, 10-19, and 20+ years. The developer-category variable records respondents' self-described professional relationship to programming. Professional work experience is used only in a replacement sensitivity analysis. The questionnaire instructed respondents with zero professional years to leave this item blank, so a blank cannot reliably distinguish zero from nonresponse. Replacement analyses use observed values without imputing zero.
 
@@ -73,7 +73,7 @@ Coding experience is grouped as 0-4, 5-9, 10-19, and 20+ years. The developer-ca
 
 Two binomial logistic regressions estimate conditional associations. The trust model includes use-frequency category, coding-experience group, and developer category. The threat model includes all five trust categories, use frequency, experience, and developer category. Trust levels are treated as nominal categories rather than a linear score.
 
-Adjusted probabilities are calculated by predicting each exposure category over the same complete-case covariate distribution and averaging the predictions. Contrasts are expressed in percentage points. Delta-method 95% confidence intervals account for the covariance between predictions; probability intervals use a logit transformation. Descriptive proportions use Wilson intervals. All intervals are pointwise, without multiplicity correction, and do not correct selection into the survey. The two marginal intervals in the favorability/trust figure do not constitute a paired-difference test.
+Adjusted probabilities are calculated by predicting each exposure category over the same complete-case covariate distribution and averaging the predictions. Contrasts are expressed in percentage points. Delta-method 95% confidence intervals account for the covariance between predictions; probability intervals use a logit transformation. Descriptive proportions use Wilson intervals. All intervals are pointwise, without multiplicity correction, and do not correct selection into the survey.
 
 Prespecified contrasts compare daily and weekly use with monthly/infrequent use, and each non-neutral trust category with neutral. Sensitivities restrict to self-identified professional developers, exclude coding experience above 60 years, add age, or replace coding experience with professional work experience. Replacement-model eligibility depends on the replacement variables, so YearsCode is not also required. Additional threat models retain uncertain answers and separately compare Yes with No/unsure and No with Yes/unsure.
 
@@ -105,7 +105,7 @@ page()
 
 Favorable attitudes toward AI use often exceeded confidence in its output. Among the same 26,102 current users answering both items, **`r sprintf('%.1f%%',marginals$pct[marginals$measure=='Favorable / very favorable'])` were favorable or very favorable, whereas `r sprintf('%.1f%%',marginals$pct[marginals$measure=='Somewhat / highly trust'])` somewhat or highly trusted accuracy**. These items measure different evaluations, so the comparison is descriptive rather than a difference on a shared psychological scale.
 
-```{r fig_attitude, fig.cap='Favorability and accuracy trust within the same 26,102 current users. Panel A shows row percentages; Panel B shows marginal proportions with individual 95% Wilson intervals. Unsure sentiment is retained.'}
+```{r fig_attitude, fig.cap='Paired favorability and accuracy trust among 26,102 current users. Ribbon widths represent respondent counts; the highlighted ribbon identifies favorable respondents who explicitly distrusted accuracy. Favorable/unfavorable attitudes and trust/distrust each combine their two intensity levels. Indifferent and unsure sentiment, and neutral accuracy judgments, remain separate. Ribbons do not represent changes over time.'}
 knitr::include_graphics('figures/fig02_sentiment_trust.png')
 ```
 
