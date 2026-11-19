@@ -1,0 +1,22 @@
+{
+  "source_sha256": "4879169787cecca982f11216a965a60483943eec2b9d6664df9ffefa8881f488",
+  "pages": 3,
+  "annotations": [
+    {
+      "page": 1,
+      "Subtype": "/Link",
+      "Contents": "",
+      "T": "",
+      "Subj": "",
+      "Rect": "[56.500004, 635.63, 523.00006, 649.13]"
+    },
+    {
+      "page": 1,
+      "Subtype": "/Link",
+      "Contents": "",
+      "T": "",
+      "Subj": "",
+      "Rect": "[52.000004, 617.63, 160.000015, 631.13]"
+    }
+  ]
+}
