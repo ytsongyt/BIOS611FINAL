@@ -12,3 +12,4 @@ Plan: PROJECT_PLAN.md. All work stays in this project directory.
 - Task 2 complete: clean/cohort tests RED->GREEN; all 11 cohort counts agree with the plan.
 - Task 3 numerical summaries complete: paired-pattern tests RED->GREEN; four figure PNGs inspected.
 - Task 4 computations complete: model prediction/fold tests RED->GREEN; both primary and ten sensitivity fits converged; fixed five-fold OOF completed. Container confirmation and report integration pending.
+- Build finding: the cached rocker/verse TeX installation omitted Pandoc/knitr template dependencies (amssymb/framed). Dockerfile now installs the required TeX packages at image build, after updating its 2026 package manager as directed. TeX packages use the documented live TeX Live 2026 repository; unlike the base digest and R lock, that repository is not a historical snapshot. Statistical computation is locked; exact future PDF bytes can differ with TeX updates.

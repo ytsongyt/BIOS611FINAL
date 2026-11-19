@@ -20,6 +20,6 @@ if (nrow(d)!=m$expected_rows || length(header)!=m$expected_columns) stop('Locked
 if (!all(setdiff(m$required_columns,'ResponseId') %in% schema$qname)) stop('Required schema question missing')
 jsonlite::write_json(list(status='PASS',version=m$version,rows=nrow(d),columns=length(header),
                          unique_ids=length(unique(d$ResponseId)),archive_sha256=m$archive_sha256,
-                         official_published_n=49009,version_discrepancy='Unresolved: 49191 local rows vs 49009 official results; no rows removed'),
+                         official_published_n=49009,version_discrepancy='Official LFS object matches local bytes; 49191 raw rows vs 49009 displayed results remains unexplained; no rows removed'),
                     'logs/data_validation.json',auto_unbox=TRUE,pretty=TRUE)
 cat('PASS: source archive and entries verified; ',nrow(d),' unique records\n',sep='')

@@ -10,9 +10,8 @@ are ignored because the compressed source is sufficient to reproduce them.
 
 The locked CSV has 49,191 rows and 172 columns. The official methodology page
 https://survey.stackoverflow.co/2025/methodology reports 49,009 analysed responses.
-The cause of this release/filter discrepancy has not been established. We do not
-remove arbitrary rows or represent this release as identical to the official analysis
-sample. All project counts use the locked local release. The field period is
+The official Git LFS SHA-256 object ID now confirms that the supplied CSV is byte-identical to the official archive (see upstream_comparison.json). The cause of the published-results versus raw-file count difference has not been established. We do not
+remove arbitrary rows or assume the raw file and official displayed analysis sample use identical inclusion rules. All project counts use the locked local release. The field period is
 May 29-June 23, 2025; recruitment was primarily through Stack Overflow channels.
 Data attribution: Stack Overflow Developer Survey 2025, supplied via Kaggle.
 Official survey data are published under ODbL 1.0; see https://survey.stackoverflow.co/.

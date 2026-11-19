@@ -12,11 +12,14 @@ DATA_FILES := archive/survey_results_public.csv archive/survey_results_schema.cs
 TEST_FILES := $(wildcard tests/test_*.R) tests/run_all.R
 
 .PHONY: all clean check test data-check figures models
-all: report.pdf report.html
+all: report.pdf report.html RESULTS_SUMMARY_ZH.md
 
 data-check: logs/data_validation.json
 
-$(DATA_FILES) logs/data_validation.json: archive.zip source_data/manifest.json scripts/verify_data.R scripts/data_utils.R scripts/run_stage.sh
+$(DATA_FILES):
+	@bash scripts/run_stage.sh verify "$@" scripts/verify_data.R
+
+logs/data_validation.json: $(DATA_FILES) archive.zip source_data/manifest.json scripts/verify_data.R scripts/data_utils.R scripts/run_stage.sh
 	@bash scripts/run_stage.sh verify "$@" scripts/verify_data.R $^
 
 derived_data/survey_clean.rds: $(DATA_FILES) logs/data_validation.json scripts/clean_data.R scripts/data_utils.R config/analysis.R
@@ -58,5 +61,8 @@ report.pdf: report.Rmd scripts/render_report.R $(FIGURES) $(COHORT_OUTPUTS) $(SU
 report.html: report.Rmd scripts/render_report.R $(FIGURES) $(COHORT_OUTPUTS) $(SUMMARY_OUTPUTS) $(MODEL_OUTPUTS) $(CV_OUTPUTS) logs/check_artifacts.json source_data/upstream_comparison.json
 	@$(RSCRIPT) --vanilla scripts/render_report.R html
 
+RESULTS_SUMMARY_ZH.md: scripts/write_summary.R tables/joint_response_patterns.csv tables/adjusted_probabilities.csv tables/adjusted_contrasts.csv tables/cv_metrics.csv
+	@$(RSCRIPT) --vanilla scripts/write_summary.R
+
 clean:
-	rm -rf derived_data tables models figures logs report.pdf report.html report_files report_cache
+	rm -rf derived_data tables models figures logs report.pdf report.html report_files report_cache report.tex report.log report.knit.md RESULTS_SUMMARY_ZH.md

@@ -20,3 +20,7 @@ renv/library/
 renv/staging/
 planning/pdf_preview/
 planning/evidence_refresh.log
+
+report.tex
+report.log
+report.knit.md

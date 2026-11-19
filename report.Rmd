@@ -1,0 +1,198 @@
+---
+title: "Using AI, Trusting AI, and Feeling Threatened"
+subtitle: "A respondent-level analysis of the 2025 Stack Overflow Developer Survey"
+author: "BIOS 611 Final Project"
+date: "Analysis prepared November 18, 2026"
+output:
+  pdf_document:
+    latex_engine: xelatex
+    fig_caption: true
+    keep_tex: false
+  html_document:
+    self_contained: true
+    theme: readable
+fontsize: 10pt
+geometry: margin=0.75in
+header-includes:
+  - \usepackage{float}
+  - \floatplacement{figure}{H}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo=FALSE,message=FALSE,warning=FALSE,fig.align='center',out.width='100%')
+library(dplyr)
+rd <- function(n) readr::read_csv(paste0('tables/',n,'.csv'),show_col_types=FALSE)
+flow <- rd('cohort_flow'); pat <- rd('joint_response_patterns'); pr <- rd('adjusted_probabilities'); ct <- rd('adjusted_contrasts'); cv <- rd('cv_metrics')
+fmt <- function(x) format(x,big.mark=',',trim=TRUE,scientific=FALSE)
+pct <- function(x) sprintf('%.1f%%',100*x)
+pp <- function(x) sprintf('%.1f',x)
+pattern <- function(id) pat[pat$pattern_id==id,,drop=FALSE]
+getp <- function(model,level) pr[pr$model==model & pr$level==level,,drop=FALSE]
+getc <- function(model,level) ct[ct$model==model & ct$level==level,,drop=FALSE]
+daily <- pattern('daily_distrust'); favorable <- pattern('favorable_distrust'); trusting <- pattern('trusting_threat_yes')
+tdiff <- getc('trust','Daily');hdiff <- getc('threat','Highly trust')
+page <- function() if(knitr::is_latex_output()) cat('\\newpage\n')
+```
+
+## Question and principal observations
+
+How do developers' AI use, confidence in output accuracy, and judgments about their careers combine within the same person? Four figures move from adoption to paired evaluations, use frequency, and perceived job threat. The analysis concerns survey respondents and associations, without assigning a causal sequence to these steps.
+
+Three patterns make the distinctions concrete. Among daily users answering the trust question, **`r pct(daily$estimate)` explicitly distrusted accuracy** (`r fmt(daily$numerator)`/`r fmt(daily$denominator)`). Among favorable or very favorable current users with paired answers, **`r pct(favorable$estimate)` explicitly distrusted accuracy**. Among trusting current users answering the threat question, **`r pct(trusting$estimate)` answered Yes**. These are directly paired responses, not overlaps inferred from separate marginal percentages.
+
+Frequency nevertheless had a strong conditional association with trust: daily versus monthly/infrequent use differed by **`r pp(tdiff$difference_pp)` percentage points** after adjustment (95% CI `r pp(tdiff$lower_pp)` to `r pp(tdiff$upper_pp)`). Among respondents giving definitive Yes/No threat answers, highly trusting versus neutral respondents differed by **`r pp(hdiff$difference_pp)` points** in adjusted threat probability (95% CI `r pp(hdiff$lower_pp)` to `r pp(hdiff$upper_pp)`). The second estimate is conditional on a definitive answer.
+
+## Data provenance and limits
+
+The source is the supplied Kaggle release of the 2025 Stack Overflow Developer Survey: **49,191 records, 172 columns, and 49,191 unique ResponseIds**. Its SHA-256 matches the Git LFS object published in Stack Overflow's official 2025 archive. The official results page reports 49,009 analysed responses; the reason this differs from the raw-file count remains unestablished. No records were removed merely to reproduce that displayed count. Archive and entry hashes, the upstream comparison, and source links accompany this repository.
+
+The official methodology dates the field period to May 29-June 23, 2025 and describes recruitment mainly through Stack Overflow channels [1]. Engagement with that community and voluntary response can shape the sample. These percentages do not estimate a representative global developer population. A single cross-section also cannot establish adoption growth, temporal order, or changes caused by AI.
+
+```{r p2, results='asis'}
+page()
+```
+
+## Analysis populations and methods
+
+Figure 1 includes valid AISelect answers. Figures 2-4 focus on **current users**: daily, weekly, or monthly/infrequent use. Each figure uses the questions it needs; missing answers to unrelated questions do not exclude a respondent. All-answer comparisons are retained separately.
+
+```{r populations}
+x <- flow %>% filter(cohort %in% c('D0','D1','U','D2','D3','M1','D4','M2')) %>%
+ mutate(Population=c('All source records','AISelect observed','Current AI users','Paired sentiment and trust','Current users with trust','Trust model complete cases','Paired trust and threat','Definitive threat model complete cases')) %>% select(Cohort=cohort,Population,N=n)
+knitr::kable(x,format.args=list(big.mark=','),caption='Analysis populations. Cohorts overlap and must not be added.')
+```
+
+The CSV is read with quote-aware parsing and explicit types; literal NA and blanks are missing. Unsure sentiment and uncertain threat answers remain substantive categories in descriptive results. Neutral trust is neither trust nor explicit distrust. WorkExp blanks are not filled with zero: the questionnaire instructed respondents with zero professional years to leave that item blank. YearsCode is the primary experience measure, grouped as 0-4, 5-9, 10-19 and 20+ years; values above 60 are flagged, with exclusion checked separately.
+
+Two binomial logistic models use the classroom regression framework [3]:
+
+- Trust (somewhat/highly trust versus neutral/distrust) as a function of use frequency, coding-experience group, and MainBranch identity.
+- Job threat (Yes versus No) as a function of five nominal trust levels, use frequency, experience group, and identity. Unsure answers are excluded from this model, not recoded as No.
+
+Predicted probabilities are averaged over the **same complete-case covariate distribution** at each exposure category. Covariance-aware delta-method intervals and differences in percentage points describe these standardized associations. Probability intervals use a logit transformation; OR tables use Wald intervals. All intervals condition on the model and do not correct recruitment bias. Prespecified contrasts are daily and weekly versus monthly use, and all four trust categories versus neutral. No results-driven interactions or subgroup searches were performed.
+
+Five stratified folds with seed 20261118 evaluate the trust model, with each ID held out once. Fold-specific prevalence supplies the baseline prediction. CV evaluates prediction within this survey source, not mechanism or population representativeness.
+
+```{r p3, results='asis'}
+page()
+```
+
+## 1. Adoption provides context
+
+```{r fig1, fig.cap='AI use overall and by reported coding experience. Percentages condition on an observed AISelect answer.'}
+knitr::include_graphics('figures/fig01_ai_use.png')
+```
+
+```{r adoption_numbers, include=FALSE}
+ad <- rd('adoption_overall');current_pct <- sum(ad$pct[ad$response %in% c('Daily','Weekly','Monthly / infrequently')])
+```
+
+Among the 33,720 respondents answering AISelect, **`r sprintf('%.1f%%',current_pct)` reported current use**. Daily use was the largest individual category (`r sprintf('%.1f%%',ad$pct[ad$response=='Daily'])`). Planning to use AI is shown separately from actual current use. The 15,471 records missing AISelect are not classified as non-users.
+
+Current use appears across all four observed experience groups. Figure 1 does not by itself distinguish experience, age, job requirements, or differences in tasks. It establishes the behavioral context and defines the current-user population for subsequent questions.
+
+The next step asks how these users evaluate the tools. Frequent use need not imply confidence in every output; that possibility must be examined in individual-level answers rather than inferred from the adoption total.
+
+```{r p4, results='asis'}
+page()
+```
+
+## 2. Favorability and accuracy trust overlap imperfectly
+
+```{r fig2, fig.cap='Paired sentiment and accuracy-trust answers among current users. Cells show percentages within each sentiment row.'}
+knitr::include_graphics('figures/fig02_sentiment_trust.png')
+```
+
+Within the same 26,102 paired respondents, **72.6% expressed favorable/very favorable sentiment**, while **39.3% somewhat/highly trusted accuracy**. These are different questions, not interchangeable scores on one psychological scale; their numeric ratings are not subtracted.
+
+More directly, `r fmt(favorable$numerator)` of `r fmt(favorable$denominator)` favorable respondents explicitly distrusted accuracy: **`r pct(favorable$estimate)`** (95% Wilson CI `r pct(favorable$lower)` to `r pct(favorable$upper)`). This group constitutes `r sprintf('%.1f%%',favorable$joint_pct)` of the paired current-user sample. The calculation verifies co-occurrence within the same respondent.
+
+One plausible interpretation is that favorable evaluations reflect aspects beyond accuracy, such as usefulness. However, this survey comparison does not measure every reason for use or establish objectively well-calibrated trust. Response framing, tasks, and the tools people encounter may also matter. The heatmap preserves the six sentiment categories, including Unsure, rather than assigning a personality label to any response combination.
+
+```{r p5, results='asis'}
+page()
+```
+
+## 3. Frequent use is associated with greater trust, with substantial reservations
+
+```{r fig3, fig.cap='Observed trust distributions and standardized trust probabilities. Model adjustment uses coding experience and developer identity.'}
+knitr::include_graphics('figures/fig03_use_trust.png')
+```
+
+The trust model includes 25,852 respondents, excluding 274 trust responders with missing experience. Adjusted trust probabilities are **`r pct(getp('trust','Monthly / infrequently')$estimate)` for monthly/infrequent use**, **`r pct(getp('trust','Weekly')$estimate)` weekly**, and **`r pct(getp('trust','Daily')$estimate)` daily**. Daily minus monthly/infrequent use is `r pp(tdiff$difference_pp)` points (95% CI `r pp(tdiff$lower_pp)` to `r pp(tdiff$upper_pp)`). All prespecified contrasts and coefficient ORs are supplied in tables.
+
+Yet `r pct(daily$estimate)` of daily users explicitly distrusted accuracy (95% Wilson CI `r pct(daily$lower)` to `r pct(daily$upper)`). Greater average trust and substantial daily-user distrust therefore coexist. Exposure could accompany familiarity, but pre-existing trust could also encourage use; work tasks and tool choice are unmeasured alternatives. This result cannot determine the direction of influence.
+
+```{r cv_table}
+x <- cv[cv$fold=='OOF pooled',c('n','auc','brier','baseline_brier')]
+names(x) <- c('OOF N','AUC','Brier score','Prevalence-baseline Brier')
+knitr::kable(x,digits=3,caption='Five-fold out-of-fold evaluation; lower Brier scores are better.')
+```
+
+An OOF AUC of `r sprintf('%.3f',cv$auc[cv$fold=='OOF pooled'])` indicates limited individual discrimination despite the clear group association. CV is auxiliary evidence, with no tuning or selection based on these folds.
+
+```{r p6, results='asis'}
+page()
+```
+
+## 4. Trust can coexist with perceived career threat
+
+```{r fig4, fig.cap='Observed three-category job-threat answers and adjusted probabilities among definitive Yes/No respondents. Panel denominators differ.'}
+knitr::include_graphics('figures/fig04_trust_threat.png')
+```
+
+Among current users who trusted accuracy and answered the threat question, `r fmt(trusting$numerator)` of `r fmt(trusting$denominator)` answered Yes: **`r pct(trusting$estimate)`** (95% Wilson CI `r pct(trusting$lower)` to `r pct(trusting$upper)`). This descriptive denominator includes unsure answers.
+
+The adjusted Yes probability among **definitive Yes/No respondents** was `r pct(getp('threat','Highly trust')$estimate)` for highly trusting respondents and `r pct(getp('threat','Neither trust nor distrust')$estimate)` for neutral respondents, a **`r pp(hdiff$difference_pp)`-point difference** (95% CI `r pp(hdiff$lower_pp)` to `r pp(hdiff$upper_pp)`). Somewhat trusting respondents differed by `r pp(getc('threat','Somewhat trust')$difference_pp)` points; the somewhat-distrust contrast was `r pp(getc('threat','Somewhat distrust')$difference_pp)` points and its interval crossed zero. The pattern is not described as a perfectly linear trust scale.
+
+These observations are consistent with the hypothesis that perceiving a tool as capable can accompany concern about its career implications. Occupational circumstances, task exposure, or broader technology attitudes could produce similar answers. The question measures a perceived threat to a current job, not actual replacement capability or observed job loss. Restricting the analysis to professional developers addresses one scope concern, without resolving all applicability or selection issues.
+
+```{r p7, results='asis'}
+page()
+```
+
+## Robustness, uncertainty, and interpretation
+
+```{r sensitivity}
+s <- rd('sensitivity_contrasts') %>% filter((grepl('^trust_',model) & level=='Daily') | (grepl('^threat_',model) & level=='Highly trust'))
+keep <- c('trust_professional','trust_experience_le60','trust_plus_age','trust_work_experience','threat_professional','threat_experience_le60','threat_plus_age','threat_work_experience')
+x <- s %>% filter(model %in% keep) %>% mutate(Analysis=sub('trust_','Trust: ',sub('threat_','Threat: ',model)),Analysis=gsub('_',' ',Analysis),`Difference (pp)`=sprintf('%.1f [%.1f, %.1f]',difference_pp,lower_pp,upper_pp)) %>% select(Analysis,N=n,`Difference (pp)`)
+knitr::kable(x,caption='Sensitivity estimates with 95% CIs. Trust: daily minus monthly; threat: highly trust minus neutral.')
+```
+
+Both focal associations remained positive in professional-developer subsets, after excluding coding experience above 60, with age added, and when WorkExp replaced YearsCode. The WorkExp analysis changes the population because blanks can include zero professional years. These checks support stability under the specified alternatives, not immunity to unmeasured confounding.
+
+The three-category threat population with complete covariates contains 25,590 people: 5,562 answered unsure. Keeping them and defining Yes versus No/unsure produced a highly-trust versus neutral difference of `r pp(s$difference_pp[s$model=='threat_yes_vs_rest'])` points. Defining No versus Yes/unsure produced `r pp(s$difference_pp[s$model=='threat_no_vs_rest'])` points. These are different outcomes; neither silently equates unsure with No in the primary model.
+
+**Selection and measurement limit interpretation.** Missingness and voluntary participation may depend on attitudes or circumstances not captured here. Selection-comparison tables describe observed differences between included and excluded respondents but cannot establish missing-at-random assumptions. Restricting to current users defines the target population; it does not remove selection bias. Complete cases, categorized experience and binary trust also lose information. Standardization cannot compensate for sparse covariate support, and this project deliberately avoids extensive interactions.
+
+The resulting story is specific: within this sample, current AI use can coexist with explicit accuracy distrust; frequency is associated with more trust; and trust can accompany perceived career threat. These observations motivate longitudinal follow-up on whether trust precedes use, and task- or tool-specific measurement to distinguish candidate explanations. No null result is treated as proof of independence, and no response combination is assigned a psychological diagnosis.
+
+```{r p8, results='asis'}
+page()
+```
+
+## Appendix: prespecified model contrasts and reproducibility
+
+```{r primary_contrasts}
+x <- ct %>% filter(level!=reference) %>% mutate(Model=ifelse(model=='trust','Trust','Threat'),Comparison=ifelse(model=='trust',paste(level,'vs monthly'),paste(level,'vs neutral')),`Difference (pp)`=sprintf('%.1f [%.1f, %.1f]',difference_pp,lower_pp,upper_pp)) %>% select(Model,Comparison,`Difference (pp)`)
+knitr::kable(x,caption='All prespecified standardized probability contrasts with pointwise 95% CIs; no multiplicity adjustment.')
+```
+
+All primary and sensitivity model coefficients, ORs, diagnostics, support counts, paired-response summaries, sample-flow and selection tables, full-answer comparisons, and fold-specific CV metrics are generated as separate CSV artifacts. Their inclusion does not depend on statistical significance. Intervals are pointwise, and the analysis is descriptive and exploratory rather than a family of confirmatory hypothesis tests.
+
+A clean clone contains the compressed source archive and can generate the complete report with:
+
+```{bash, eval=FALSE, echo=TRUE}
+docker build --platform linux/amd64 -t bios611-ai-survey .
+docker run --rm --platform linux/amd64 -v "$PWD":/project -w /project bios611-ai-survey make -j2 all
+```
+
+The Docker base is pinned by SHA-256 digest; `renv.lock` fixes the R 4.6.1 package environment. Build-time package retrieval requires internet; the report rebuild uses the bundled source archive. `make clean` deletes only generated outputs. The canonical runtime's session information is recorded in `logs/session_info.txt`. Tests cover source integrity, missing/neutral/unsure coding, same-ID pairing, known-proportion standardization, covariance-aware contrasts, and OOF separation. README documents incremental rebuild and developer commands.
+
+## Sources
+
+1. Stack Overflow. *2025 Developer Survey: Methodology*. https://survey.stackoverflow.co/2025/methodology. Accessed during this analysis.
+2. Stack Exchange. *Official 2025 survey archive*. https://github.com/StackExchange/Survey/tree/main/packages/archive/2025. File identity checked through its Git LFS SHA-256 object ID; local provenance is in `source_data/`.
+3. Toups, V. *Outer Planets: regression and classification; cross validation*. https://gitlab.com/vincent-toups/outer-planets/-/tree/4176f439cfe6223508469ff9404164304148d250/13-regression-and-classification. Course source snapshot included under `planning/sources/`.
+4. Supplied download source: https://www.kaggle.com/datasets/aliaslam25/stack-overflow-developer-survey-2025. Data attribution: Stack Overflow Developer Survey 2025.
