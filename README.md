@@ -51,7 +51,7 @@ ZIP, extracted source data, provenance and planning materials.
 ## Report and outputs
 
 - `report.Rmd`: English report source in Background, Methods, Results and Discussion format; reads completed analysis artifacts.
-- `report.pdf` / `report.html`: generated report with four main figures.
+- `report.pdf` / `report.html`: generated report with four main figures, presented in findings-led order: career threat, favorability/trust, frequency/trust, then adoption context. The report numbers these as Figures 1-4; pipeline filenames retain their original numbering.
 - `figures/fig01_ai_use.png` through `fig04_trust_threat.png`: 300 dpi graphics.
 - `tables/`: denominators, paired patterns, standardized predictions and contrasts,
   full OR coefficients, diagnostics, selection comparisons and sensitivities.
@@ -84,7 +84,7 @@ canonical acceptance environment is Docker. `scripts/render_report.R` also detec
 the bundled Pandoc in a standard macOS RStudio installation; no host-only path is
 used inside the container. Ordinary host libraries may produce version differences.
 
-Figures 2-4 use current AI users, with distinct valid-question/complete-case
+Report Figures 1-3 use current AI users, with distinct valid-question/complete-case
 cohorts. The threat model conditions on definitive Yes/No answers; unsure responses
 remain in descriptive figures and receive separately labelled outcome sensitivities.
 Probability differences are model-adjusted associations, not causal effects.

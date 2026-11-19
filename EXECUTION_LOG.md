@@ -36,3 +36,11 @@ Plan: PROJECT_PLAN.md. All work stays in this project directory.
 - Figure 2B's former zero-to-estimate guide was replaced by actual individual 95% Wilson intervals. Figure 3B/4B retain their existing delta-method intervals. B panels now have greater width, zoomed labelled axes, small hollow points, endpoint caps and estimate/interval labels.
 - Verification: fixed-container rebuild of both report formats, seven behavioural test files and immediate incremental check passed. All 25 existing statistical CSV/model files have unchanged SHA-256 hashes. All eight updated PDF pages and three revised figure PNGs were visually inspected; no off-page text or obscured interval bars remain.
 - Evidence: planning/report_layout_revision_2026-11-19/REVISION.md and logs/layout_revision_validation.json. The earlier 20-command full fresh-clone acceptance remains recorded as the preceding analysis baseline; this presentation revision did not rerun that entire battery.
+
+## November 19, 2026: scientific editorial rewrite
+
+- Rewrote the English report around the association between accuracy trust and perceived job threat, followed by paired evidence that favorable attitudes or daily use can coexist with explicit distrust. Retained the four requested main sections and separated observations, adjusted associations and hypotheses.
+- Reordered the report figures by narrative priority: career threat, paired attitudes/trust, frequency/trust, then adoption context. Pipeline filenames are preserved; report Figures 1-4 map to fig04, fig02, fig03 and fig01.
+- Fixed-container PDF/HTML build and immediate incremental check passed. All eight pages were rendered and inspected; the final PDF has no off-page text, and HTML includes four embedded figures.
+- All 25 statistical CSV/model artifacts and four graphics are byte-identical to their pre-edit versions. No analytical code, cohort definitions or uncertainty calculations changed. Prior seven-file tests and 20-command fresh-clone acceptance were not repeated for this editorial-only revision.
+- Evidence: planning/editorial_rewrite_2026-11-19/REVISION.md and logs/editorial_rewrite_validation.json. Earlier source and rendered reports are preserved in the ignored before/ directory.

@@ -15,3 +15,5 @@ report_files
 _repro_check
 planning/pdf_preview
 .DS_Store
+
+planning/*/before
