@@ -1,0 +1,17 @@
+.git
+.superpowers
+.r_libs
+.tools
+archive
+archive.zip
+derived_data
+tables
+models
+figures
+logs
+report.pdf
+report.html
+report_files
+_repro_check
+planning/pdf_preview
+.DS_Store
