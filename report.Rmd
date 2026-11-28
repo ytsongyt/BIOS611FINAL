@@ -15,6 +15,9 @@ fontsize: 10pt
 geometry: margin=0.75in
 header-includes:
   - \usepackage{float}
+  - \usepackage{pdflscape}
+  - \newcommand{\visualLandscapeBegin}{\begin{landscape}}
+  - \newcommand{\visualLandscapeEnd}{\end{landscape}}
   - \floatplacement{figure}{H}
 ---
 
@@ -45,6 +48,7 @@ fy <- pat[pat$pattern_id=='favorable_distrust',];dy <- pat[pat$pattern_id=='dail
 gt <- gain('Threat (3 categories)','Baseline','M3');gi <- gain('Accuracy trust (binary)','Full','Interaction')
 ld <- legacypr[legacypr$model=='trust' & legacypr$level=='Daily',];lm <- legacypr[legacypr$model=='trust' & legacypr$level=='Monthly / infrequently',]
 lc <- legacyct[legacyct$model=='trust' & legacyct$level=='Daily',]
+fig_file <- function(name)normalizePath(paste0('figures/',name,if(knitr::is_latex_output())'.pdf' else '.png'),mustWork=TRUE)
 page <- function()if(knitr::is_latex_output())cat('\\newpage\n')
 ```
 
@@ -100,7 +104,7 @@ Adjusted probabilities average predictions over the same empirical covariate dis
 
 Five-fold CV compares the four multinomial models with training-fold class proportions. Binary trust comparisons include frequency-only, background-only, additive, and interaction models using the original fixed folds. No variable selection or tuning uses these folds. Each respondent has one held-out prediction per model. Scores are natural-log loss and Brier score: mean summed squared class errors for three categories (range 0-2), and mean squared error for binary trust (range 0-1). Improvements are compared within an outcome only. Fold-specific values describe variation and are not independent replications.
 
-The original Yes-versus-No threat model and its sensitivities remain supplementary, with their original 20,028-person primary sample. They answer a question conditional on giving a definitive threat answer, unlike the revised multinomial model.
+The supplementary model-comparison tables give all four threat-model AICs and both nested LRTs. The original Yes-versus-No threat model and its sensitivities remain supplementary, with their original 20,028-person primary sample. They answer a question conditional on giving a definitive threat answer, unlike the revised multinomial model.
 
 ```{r page4, results='asis'}
 page()
@@ -108,63 +112,55 @@ page()
 
 # Results
 
-## Frequent use was associated with trust across experience groups
+## Frequent use was associated with greater, but not universal, trust
 
-Daily use identified a group with greater average trust, but did not define a uniformly trusting population. Among `r num(dy$denominator)` daily users answering the accuracy item, **`r num(dy$numerator)` explicitly distrusted accuracy: `r pct(dy$estimate)`** (95% CI `r pct(dy$lower)` to `r pct(dy$upper)`). The original additive model nevertheless estimated substantially more trust among daily than monthly/infrequent users: `r pct(ld$estimate)` versus `r pct(lm$estimate)`, a `r one(lc$difference_pp)`-point difference (95% CI `r one(lc$lower_pp)` to `r one(lc$upper_pp)`).
+Frequent users reported more accuracy trust, while retaining substantial reservations. Among `r num(dy$denominator)` daily users answering the accuracy item, **`r pct(dy$estimate)` explicitly distrusted accuracy** (95% CI `r pct(dy$lower)` to `r pct(dy$upper)`). Figure 1A preserves the five response levels, separating this distrust from neutral answers. The adjusted frequency-trust association remained positive in every experience group (Figure 1B-C).
 
-```{r fig1, fig.cap='Frequency and accuracy trust by coding experience. Panel A shows interaction-model probabilities; Panel B shows daily-minus-monthly/infrequent differences. All estimates use the same developer-category distribution among 25,852 current users. Lines join categorical estimates; error bars are pointwise 95% CIs.'}
-knitr::include_graphics('figures/fig01_frequency_experience.png')
+```{r fig1, fig.cap='Accuracy trust by use frequency. A: observed five-level responses, with valid n by frequency. The daily distrust percentage combines both distrust levels. B-C: frequency-by-experience interaction adjusted for MainBranch (n = 25,852), with probabilities standardized to the same MainBranch distribution. Trust combines somewhat/highly trust. C compares daily with monthly/infrequent use. Thin bars are pointwise 95% CIs; lines join categorical estimates.'}
+knitr::include_graphics(fig_file('fig01_frequency_experience'),rel_path=FALSE)
 ```
 
-Experience modified this pattern without reversing it. The overall interaction test gave a likelihood-ratio statistic of `r two(inter$statistic)` on `r inter$df` degrees of freedom (p `r pval(inter$p_value)`). Daily-minus-low-frequency differences ranged from `r one(min(ip$difference_pp[ip$level=='Daily']))` to `r one(max(ip$difference_pp[ip$level=='Daily']))` points across the four experience groups. The relationship was positive throughout; the largest point estimate occurred in the 5-9-year group, rather than following a simple progression with experience.
+Daily-minus-low-frequency differences ranged from `r one(min(ip$difference_pp[ip$level=='Daily']))` to `r one(max(ip$difference_pp[ip$level=='Daily']))` percentage points. The largest point estimate occurred in the 5-9-year group, without a monotonic progression with experience. The overall interaction test was detectable (`r two(inter$statistic)` on `r inter$df` df, p `r pval(inter$p_value)`); its predictive contribution is assessed in Figure 4.
 
-```{r page5, results='asis'}
-page()
+```{r landscape_begin, results='asis'}
+if(knitr::is_latex_output())cat('\n\\visualLandscapeBegin\n')
 ```
 
-## Accuracy reservations coexisted with favorable attitudes and task engagement
+## Accuracy reservations differed by task use and reported experience
 
-Among the same `r num(on('D2'))` current users answering favorability and trust, `r sprintf('%.1f%%',marg$pct[marg$measure=='Favorable / very favorable'])` were favorable, compared with `r sprintf('%.1f%%',marg$pct[marg$measure=='Somewhat / highly trust'])` expressing accuracy trust. Pairing the answers establishes the coexistence directly: **`r pct(fy$estimate)` of favorable users explicitly distrusted accuracy** (`r num(fy$numerator)`/`r num(fy$denominator)`; 95% CI `r pct(fy$lower)` to `r pct(fy$upper)`).
+Among paired current users, **`r pct(fy$estimate)` of those favorable toward AI explicitly distrusted its accuracy** (Figure 2A). Within daily users, debugging/fixing use was associated with a `r one(abs(tp$difference_pp[tp$task=='task_debug']))`-point lower distrust probability (Figure 2B), whereas a reported debugging burden was associated with higher distrust odds (aOR `r two(fr$OR)`; Figure 2C). Reporting very poor complex-task performance also had a large association (aOR `r two(vp$OR)`), linking two closely related subjective evaluations.
 
-```{r fig2, fig.cap='Paired evaluations and daily-user task associations. Panel A preserves the adopted paired-flow presentation (n = 26,102); ribbons encode paired counts, not temporal transitions. Panel B reports task-model aORs for explicit distrust among 13,773 daily users, adjusted for experience, employment, role group and the other tasks. Future plans are not current use. The panels have different denominators.'}
-knitr::include_graphics('figures/fig02_paired_daily.png')
+```{r fig2, fig.cap='Engagement and accuracy reservations. A: 26,102 current users with paired favorability/trust answers; ribbon widths conserve counts and show no temporal transitions. Favorable-to-distrust pairing: 4,732/18,948 (25.0%; Wilson 95% CI 24.4-25.6%). B: 13,773 daily users; current task use versus an observed non-current answer, adjusted for coding experience, employment, fixed role group and the other tasks. C: 13,170 daily users; the experience model includes those background/task variables, complex-task evaluation and four frustration indicators. Complex-task reference: good but not great; frustration reference: that problem not selected in an interpretable response. Thin bars are pointwise 95% CIs. Debugging use and debugging burden are distinct measurements from different models, not opposing causal effects.'}
+knitr::include_graphics(fig_file('fig02_paired_daily'),rel_path=FALSE)
 ```
 
-Within daily users, the tasks for which AI was currently used distinguished accuracy judgments. Current use for debugging/fixing was associated with lower explicit-distrust odds (**aOR `r two(db$OR)`, 95% CI `r two(db$lower)`-`r two(db$upper)`**), corresponding to a standardized `r one(abs(tp$difference_pp[tp$task=='task_debug']))`-point lower probability (95% CI `r one(abs(tp$upper_pp[tp$task=='task_debug']))` to `r one(abs(tp$lower_pp[tp$task=='task_debug']))` points lower). Writing and documenting showed the same direction; the testing interval included an OR of one. These comparisons concern task selection among daily users, not the effect of assigning people to use AI for a task.
-
-Concurrent experience ratings provided a different view. In the secondary model, reporting very poor rather than good-but-not-great complex-task performance was associated with much higher distrust odds (aOR `r two(vp$OR)`, 95% CI `r two(vp$lower)`-`r two(vp$upper)`). Reporting that debugging AI-generated code was time-consuming was also positively associated with distrust (aOR `r two(fr$OR)`, 95% CI `r two(fr$lower)`-`r two(fr$upper)`). Using AI for debugging and reporting a debugging burden are different measurements; their opposite directions do not establish opposing causal effects. The large performance association also links two closely related subjective evaluations.
-
-```{r page6, results='asis'}
-page()
+```{r landscape_end, results='asis'}
+if(knitr::is_latex_output())cat('\n\\visualLandscapeEnd\n')
 ```
 
-## Strong accuracy judgments accompanied more definite career expectations
+## Strong accuracy judgments accompanied less uncertain career expectations
 
-The multinomial model separates perceived threat from uncertainty. For highly trusting versus neutral respondents, adjusted probabilities were **`r pct(prob('Highly trust','Yes')$estimate)` versus `r pct(prob('Neither trust nor distrust','Yes')$estimate)` for Yes**, and **`r pct(prob('Highly trust',"I'm not sure")$estimate)` versus `r pct(prob('Neither trust nor distrust',"I'm not sure")$estimate)` for unsure**. The highly-trust contrast was `r one(h$difference_pp)` points for Yes (95% CI `r one(h$lower_pp)` to `r one(h$upper_pp)`) and `r one(u$difference_pp)` points for unsure (95% CI `r one(u$lower_pp)` to `r one(u$upper_pp)`). The corresponding No contrast was `r one(no$difference_pp)` points (95% CI `r one(no$lower_pp)` to `r one(no$upper_pp)`).
+Retaining unsure responses reveals two dimensions of career expectations. Highly trusting versus neutral respondents had adjusted Yes probabilities of **`r pct(prob('Highly trust','Yes')$estimate)` versus `r pct(prob('Neither trust nor distrust','Yes')$estimate)`**, while their unsure probabilities were **`r pct(prob('Highly trust',"I'm not sure")$estimate)` versus `r pct(prob('Neither trust nor distrust',"I'm not sure")$estimate)`** (Figure 3A). The corresponding differences were `r one(h$difference_pp)` points for Yes (95% CI `r one(h$lower_pp)` to `r one(h$upper_pp)`) and `r one(u$difference_pp)` points for unsure (95% CI `r one(u$lower_pp)` to `r one(u$upper_pp)`).
 
-```{r fig3, fig.cap='Accuracy trust and three-category career-threat judgments. Descriptive responses include unsure (n = 25,857); adjusted probabilities use 25,590 complete-covariate respondents. The multinomial model adjusts for frequency, experience and developer category. Category estimates sum to one; intervals are individual 95% CIs. These estimates do not condition on a definitive Yes/No answer.'}
-knitr::include_graphics('figures/fig03_threat_multinomial.png')
+```{r fig3, fig.cap='Accuracy trust and three-category career expectations. A: standardized No, unsure and Yes probabilities from the multinomial model, adjusted for frequency, coding experience and MainBranch (n = 25,590). Every accuracy-trust category uses the same empirical covariate distribution. B: percentage-point differences from neutral trust; the three facets use the same horizontal range and zero reference. Neutral is omitted because its contrasts are zero by definition. Thin bars are pointwise 95% CIs using the full coefficient covariance. Lines join nominal-category estimates. Observed distributions are in the supplement.'}
+knitr::include_graphics(fig_file('fig03_threat_multinomial'),rel_path=FALSE)
 ```
 
-Lower uncertainty was not unique to positive accuracy judgments. Highly distrusting users also had a lower adjusted unsure probability than neutral users: `r one(hd$difference_pp)` points (95% CI `r one(hd$lower_pp)` to `r one(hd$upper_pp)`). Their adjusted No probability was `r pct(prob('Highly distrust','No')$estimate)`, compared with `r pct(prob('Highly trust','No')$estimate)` among highly trusting users. Strong judgments in either direction therefore accompanied more definite career expectations, while confidence in accuracy was associated with a greater share of threat answers. The five nominal categories did not form a uniform stepwise gradient in threat probability.
+Highly distrusting users were also less likely to be unsure than neutral users (`r one(hd$difference_pp)` points; 95% CI `r one(hd$lower_pp)` to `r one(hd$upper_pp)`). Their responses leaned toward No, whereas strong trust accompanied more Yes answers (Figure 3B). Strong judgments in either direction therefore aligned with less uncertainty, while the direction of career concern differed. Threat probability did not increase uniformly across all five trust categories.
 
 ```{r page7, results='asis'}
 page()
 ```
 
-## Additional association information produced modest predictive gains
+## Detectable associations produced modest predictive gains
 
-Trust contributed information beyond frequency and background in the multinomial model (likelihood-ratio statistic `r two(tradd$statistic)`, df `r tradd$df`, p `r pval(tradd$p_value)`). Held-out scores give the magnitude a different context. The complete model reduced log loss from **`r sprintf('%.4f',score(cth,'Baseline','log_loss'))` to `r sprintf('%.4f',score(cth,'M3','log_loss'))`**, a `r two(gt$relative_log_loss_pct)`% improvement over training-fold class proportions. Its multiclass Brier score was `r sprintf('%.4f',score(cth,'M3','brier'))`, versus `r sprintf('%.4f',score(cth,'Baseline','brier'))` for that baseline.
+Accuracy trust contributed information beyond frequency and background (LRT `r two(tradd$statistic)`, `r tradd$df` df, p `r pval(tradd$p_value)`). Yet the full career-threat model reduced out-of-fold log loss only from **`r sprintf('%.4f',score(cth,'Baseline','log_loss'))` to `r sprintf('%.4f',score(cth,'M3','log_loss'))`**: a `r two(gt$relative_log_loss_pct)`% improvement over training-fold class proportions (Figure 4A).
 
-```{r fig4, fig.cap='Matched-fold predictive comparisons. Improvements are relative to the training-fold class-proportion baseline within each outcome. Bars show pooled OOF improvement and ticks show the five fold-specific values, not confidence intervals. The three-category and binary Brier scores have different definitions and are not compared across outcomes.'}
-knitr::include_graphics('figures/fig04_model_comparison.png')
+```{r fig4, fig.cap='Matched five-fold log-loss comparisons. Each panel uses the same respondents and held-out splits across models: 25,590 for career threat and 25,852 for accuracy trust. Large dots show pooled OOF improvement relative to training-fold prevalence-only prediction; faint gray dots show the five fold-specific improvements, not confidence intervals or independent replications. Background means coding experience and MainBranch. Incremental gains use the stated smaller model as their denominator and should not be read as percentage-point distances on the baseline-improvement axis. Brier scores are retained in the supplementary table.'}
+knitr::include_graphics(fig_file('fig04_model_comparison'),rel_path=FALSE)
 ```
 
-Adding trust to the frequency/background model improved OOF log loss by `r sprintf('%.4f',gain('Threat (3 categories)','M1','M3')$log_loss_improvement)` per respondent, or `r two(gain('Threat (3 categories)','M1','M3')$relative_log_loss_pct)`%. Adding frequency to the trust/background model improved it by `r sprintf('%.4f',gain('Threat (3 categories)','M2','M3')$log_loss_improvement)`, or `r two(gain('Threat (3 categories)','M2','M3')$relative_log_loss_pct)`%. For binary accuracy trust, frequency alone captured much of the improvement; adding the experience interaction to the full additive model improved OOF log loss by only **`r sprintf('%.3f',gi$relative_log_loss_pct)`%**. Detectable group heterogeneity did not translate into a comparably large improvement in individual prediction.
-
-```{r page8, results='asis'}
-page()
-```
+Adding trust to frequency/background reduced OOF log loss by `r two(gain('Threat (3 categories)','M1','M3')$relative_log_loss_pct)`% relative to that model; adding frequency to trust/background reduced it by `r two(gain('Threat (3 categories)','M2','M3')$relative_log_loss_pct)`%. For accuracy trust, frequency alone captured much of the available improvement. Adding the experience interaction to the full additive model improved loss by only **`r sprintf('%.3f',gi$relative_log_loss_pct)`%** (Figure 4B). Group heterogeneity did not translate into a comparably large improvement in individual prediction.
 
 # Discussion
 
@@ -172,7 +168,7 @@ The distinction between trusting AI and feeling reassured about work becomes cle
 
 A possible explanation is that perceived capability makes task substitution seem more plausible, while perceived limitations make it seem less plausible. The survey does not establish this mechanism. Work tasks, organizational conditions, or other unmeasured experiences could shape both accuracy judgments and career expectations. Concern about work could also influence engagement with AI. Their temporal ordering is unknown, and covariate adjustment does not turn these associations into effects or mediation pathways.
 
-Daily use likewise covers different relationships with the technology. Current use in debugging, writing, and documenting was associated with lower explicit distrust, while reported burdens and poor complex-task performance were associated with higher distrust in the secondary model. These observations locate accuracy reservations within task engagement and reported experience. They do not show whether experience changes trust, trust shapes task choice, or both respond to another factor. The particularly large association for complex-task performance should be read as alignment between related subjective evaluations, not as an independently established explanation of distrust.
+Daily use likewise covers different relationships with the technology. Current use in debugging, writing, and documenting was associated with lower explicit distrust, while a reported debugging burden and poor complex-task performance were associated with higher distrust in the secondary model. These observations locate accuracy reservations within task engagement and reported experience. They do not show whether experience changes trust, trust shapes task choice, or both respond to another factor. The particularly large association for complex-task performance should be read as alignment between related subjective evaluations, not as an independently established explanation of distrust.
 
 The model comparisons distinguish information about group patterns from useful individual prediction. Trust and frequency each improved fit beyond the other, yet the full career-threat model improved held-out log loss by only about `r two(gt$relative_log_loss_pct)`% over class proportions. Experience modified the frequency-trust association, but its predictive increment was smaller still. These results support a nuanced population description within the sample while limiting attempts to infer a person's expectations from a few broad characteristics.
 
@@ -194,6 +190,16 @@ knitr::kable(x,caption='All accuracy-trust contrasts from the multinomial model;
 ```{r supp_rrr}
 x <- coef %>% filter(model=='threat_M3',grepl('^(trust_level|use_frequency)',term)) %>% mutate(Outcome=ifelse(outcome=="I'm not sure",'Unsure vs No','Yes vs No'),Term=sub('trust_level','',sub('use_frequency','',term)),`RRR [95% CI]`=sprintf('%.2f [%.2f, %.2f]',RRR,lower,upper)) %>% select(Outcome,Term,`RRR [95% CI]`)
 knitr::kable(x,caption='Multinomial category-relative ratios: neutral is the trust reference; monthly/infrequent is the frequency reference. Full coefficients are supplied as CSV.')
+```
+
+```{r supp_aic}
+x <- rd('extension_model_diagnostics') %>% filter(model %in% paste0('threat_M',0:3)) %>% mutate(Model=sub('threat_','',model),N=num(n),Parameters=df,AIC=sprintf('%.2f',AIC)) %>% select(Model,N,Parameters,AIC)
+knitr::kable(x,caption='AIC for career-threat models on the same 25,590 respondents. M0: experience + MainBranch; M1: M0 + frequency; M2: M0 + trust; M3: M0 + both.')
+```
+
+```{r supp_lrt}
+x <- lt %>% filter((small=='threat_M1' & large=='threat_M3') | (small=='threat_M2' & large=='threat_M3')) %>% mutate(Comparison=ifelse(small=='threat_M1','Add trust: M1 to M3','Add frequency: M2 to M3'),`LR statistic`=sprintf('%.2f',statistic),DF=df,`p value`=formatC(p_value,format='e',digits=2),`Smaller AIC`=sprintf('%.2f',AIC_small),`Larger AIC`=sprintf('%.2f',AIC_large)) %>% select(Comparison,`LR statistic`,DF,`p value`,`Smaller AIC`,`Larger AIC`)
+knitr::kable(x,caption='The two nested comparisons retain identical IDs and outcome definitions. M1 and M2 are not nested and are not compared by LRT.')
 ```
 
 ```{r page10, results='asis'}
@@ -226,7 +232,7 @@ page()
 The original Yes/No threat model remains a separate supplementary analysis: among 20,028 definitive-answer respondents, highly trust versus neutral had an aOR of `r two(legacy$OR[legacy$model=='threat' & legacy$term=='trust_levelHighly trust'])` (95% CI `r two(legacy$lower[legacy$model=='threat' & legacy$term=='trust_levelHighly trust'])`-`r two(legacy$upper[legacy$model=='threat' & legacy$term=='trust_levelHighly trust'])`) and an adjusted probability difference of `r one(legacyct$difference_pp[legacyct$model=='threat' & legacyct$level=='Highly trust'])` points. The original additive trust model gave a daily-versus-low-frequency aOR of `r two(legacy$OR[legacy$model=='trust' & legacy$term=='use_frequencyDaily'])` (95% CI `r two(legacy$lower[legacy$model=='trust' & legacy$term=='use_frequencyDaily'])`-`r two(legacy$upper[legacy$model=='trust' & legacy$term=='use_frequencyDaily'])`). Their original professional-developer, age, experience and outcome-coding sensitivities remain available, with their original estimands; they do not replace analysis of the three-category outcome.
 
 ```{r supp_binary_threat, fig.cap='Supplementary definitive-answer model. Panel A retains all 25,857 paired threat answers, including unsure. Panel B shows the original adjusted Yes probability among 20,028 current users answering Yes or No, adjusted for frequency, experience and developer category. Its conditional estimand differs from the primary three-category model.'}
-knitr::include_graphics('figures/fig04_trust_threat.png')
+knitr::include_graphics(fig_file('supp01_original_threat'),rel_path=FALSE)
 ```
 
 ```{r page12, results='asis'}
@@ -238,7 +244,7 @@ page()
 Among 33,720 respondents answering the AI-use question, `r sprintf('%.1f%%',sum(ad$pct[ad$response %in% c('Daily','Weekly','Monthly / infrequently')]))` reported current use and `r sprintf('%.1f%%',ad$pct[ad$response=='Daily'])` daily use. Another 15,471 records lacked that answer. The single-year distribution provides context, without identifying the pace of adoption or change over time.
 
 ```{r supp_adoption, fig.cap='Supplementary adoption context. Overall and experience-group percentages use observed AI-use answers; planning and missing experience remain separate.'}
-knitr::include_graphics('figures/fig01_ai_use.png')
+knitr::include_graphics(fig_file('supp02_adoption'),rel_path=FALSE)
 ```
 
 ## Reproducibility and references

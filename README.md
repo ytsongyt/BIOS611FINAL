@@ -52,10 +52,10 @@ ZIP, extracted source data, provenance and planning materials.
 
 - `report.Rmd`: English report source in Background, Methods, Results and Discussion format; reads completed analysis artifacts.
 - `report.pdf` / `report.html`: findings-led English report with four main figures and supplementary estimates.
-- `figures/fig01_frequency_experience.png`: trust probabilities by frequency and experience; daily-minus-monthly contrasts.
-- `figures/fig02_paired_daily.png`: adopted paired-response flow and task-associated distrust among daily users. Ribbons encode counts, not temporal changes.
-- `figures/fig03_threat_multinomial.png`: adjusted No, unsure and Yes probabilities; contrasts against neutral accuracy trust.
-- `figures/fig04_model_comparison.png`: matched out-of-fold model scores and incremental information.
+- `figures/fig01_frequency_experience.png` / `.pdf`: five-level trust distributions, experience-specific probabilities and daily-minus-monthly contrasts.
+- `figures/fig02_paired_daily.png`: adopted paired-response flow, task probability differences and experience-associated distrust among daily users; shown on a landscape page. Ribbons encode counts, not temporal changes.
+- `figures/fig03_threat_multinomial.png`: adjusted No, unsure and Yes probabilities and three shared-scale contrast facets against neutral trust.
+- `figures/fig04_model_comparison.png`: matched out-of-fold log-loss lollipops with five fold-specific points and incremental gains; Brier remains in the supplementary table.
 - Original `fig01_ai_use.png` through `fig04_trust_threat.png`: preserved legacy/supplementary graphics.
 - `tables/`: eligibility, task/experience coding checks, OR/RRR coefficients, standardized probabilities and contrasts, nested tests, diagnostics and matched CV scores.
 - `models/extension_models.rds`: multinomial, daily-user and interaction model objects; original binary models remain available.
@@ -107,3 +107,5 @@ should recreate its producing stage. `EXECUTION_LOG.md` records actual acceptanc
 and any deviations from the original plan. No remote repository has been published.
 
 The original review is retained in `planning/FINAL_REVIEW.md`; the November 27 extension is documented in `planning/analysis_extension_2026-11-27/`, with final verification in `VALIDATION.md`. The base/R package versions are locked; TeX packages are installed from the live TeX Live 2026 repository, so a future PDF need not be byte-identical.
+
+The November 27 visual revision uses native-width Helvetica vector PDFs in the PDF report, PNGs in HTML, and at least 9 pt actual figure text. Supplementary figures follow the same style. Complete AIC and both nested LRT tables appear in the supplement. See `planning/visual_revision_2026-11-27/VALIDATION.md`. No statistical model was added or refitted for this revision.

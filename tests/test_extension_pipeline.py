@@ -30,7 +30,7 @@ def check_fresh_clone_allocation():
     print('PASS: repeated acceptance allocates separate empty checkouts')
 
 def check_report_supplement():
-    assert "knitr::include_graphics('figures/fig04_trust_threat.png')" in (ROOT/'report.Rmd').read_text()
+    assert "fig_file('supp01_original_threat')" in (ROOT/'report.Rmd').read_text()
     print('PASS: supplementary binary threat graphic is included')
 
 if __name__=='__main__':

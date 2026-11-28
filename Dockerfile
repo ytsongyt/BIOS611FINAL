@@ -6,10 +6,11 @@ RUN tlmgr option repository https://mirror.ctan.org/systems/texlive/tlnet \
 ENV RENV_CONFIG_CACHE_ENABLED=FALSE
 COPY renv.lock /tmp/project-renv.lock
 RUN Rscript --vanilla -e "renv::restore(project='/tmp/restore', lockfile='/tmp/project-renv.lock', library='/usr/local/lib/R/site-library', prompt=FALSE)"
-RUN tlmgr install caption framed etoolbox iftex \
+RUN tlmgr install caption framed etoolbox iftex pdflscape \
     && kpsewhich amssymb.sty \
     && kpsewhich framed.sty \
-    && kpsewhich caption.sty
+    && kpsewhich caption.sty \
+    && kpsewhich pdflscape.sty
 WORKDIR /project
 COPY . /project
 CMD ["make", "report.pdf"]
