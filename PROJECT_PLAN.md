@@ -1,5 +1,7 @@
 # AI 使用、信任与职业威胁感：BIOS 611 Project Implementation Plan
 
+> **Current analysis (November 27, 2026):** The user approved an exploratory extension after the original results. The current specification and completed implementation plan are [SPEC.md](planning/analysis_extension_2026-11-27/SPEC.md) and [PLAN.md](planning/analysis_extension_2026-11-27/PLAN.md). The main threat model now retains No/unsure/Yes; daily-user characterization, experience interaction and matched model comparison form the four main figures. Original binary models remain supplementary. [VALIDATION.md](planning/analysis_extension_2026-11-27/VALIDATION.md) records current verification. The original plan and its historical completion figures below are preserved to distinguish initial choices from later exploratory work.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** 基于本地 2025 Stack Overflow Developer Survey，研究开发者的 AI 使用行为、准确性信任和职业后果判断如何组合；用四张主图及预定模型呈现可核验的观察与条件关联，完成能从新克隆在 Docker 内用 Makefile 重建的报告。

@@ -82,7 +82,7 @@
 
 **Interfaces:** Consumes completed branch; produces fresh-clone acceptance, independent numerical review, final report and validation evidence.
 
-- [ ] Rebuild image, test a fresh clone and recover representative new sibling outputs. Expected: standalone tests, make -j2 all and immediate make -q pass.
-- [ ] Verify original statistical hashes and prior source identity. Expected: no change to legacy numerical artifacts.
-- [ ] Obtain one fresh whole-branch statistical/code review; resolve material findings with focused reproductions and full checks.
-- [ ] Record actual results, scope limitations and artifact links. Commit final corrections and deliver without remote publication.
+- [x] Rebuild image, test a fresh clone and recover representative new sibling outputs. Expected: standalone tests, make -j2 all and immediate make -q pass.
+- [x] Verify original statistical hashes and prior source identity. Expected: no change to legacy numerical artifacts.
+- [x] Obtain one fresh whole-branch statistical/code review; resolve material findings with focused reproductions and full checks.
+- [x] Record actual results, scope limitations and artifact links. Commit final corrections and deliver without remote publication.
