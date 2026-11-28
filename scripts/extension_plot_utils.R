@@ -1,0 +1,5 @@
+source('scripts/plot_utils.R');source('config/extension.R')
+library(dplyr);library(tidyr)
+rd_ext <- function(n)read_table(paste0(n,'.csv'))
+trust_short <- c('Highly distrust','Somewhat distrust','Neutral','Somewhat trust','Highly trust')
+experience_cols <- c('0-4'='#B96B45','5-9'='#B49B55','10-19'='#6F9F9A','20+'='#216778')

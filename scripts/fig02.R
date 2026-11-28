@@ -72,4 +72,4 @@ p <- ggplot()+
     plot.subtitle=element_text(size=10.5,colour=muted),
     plot.caption=element_text(size=9.3,colour=muted,hjust=0),
     plot.margin=margin(14,20,14,20))
-save_figure(p,'fig02_sentiment_trust',width=12.6,height=8.4)
+if(sys.nframe()==0L) save_figure(p,'fig02_sentiment_trust',width=12.6,height=8.4)

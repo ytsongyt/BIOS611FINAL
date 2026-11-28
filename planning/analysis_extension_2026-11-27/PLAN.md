@@ -1,6 +1,6 @@
 # Scientific Analysis Extension Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Deepen the approved AI-survey research questions and deliver a rebuilt, verified English technical report.
 
@@ -34,11 +34,11 @@
 
 **Interfaces:** Consumes original cohorts.rds and selected archive columns. Produces derived_data/extension_cohorts.rds with daily_background, daily_tasks and daily_experience, plus feature availability, cohort flow, QC and descriptive tables. Helpers parse_workflow_items(), code_frustrations(), add_extension_features().
 
-- [ ] Write tests asserting unanswered tasks stay NA, future plans are not current use, conflicting statuses fail, no-problems and skipped/contradictory frustration answers differ.
-- [ ] Run tests before implementation. Expected: FAIL with missing extension helper.
-- [ ] Implement fixed coding and role grouping; build cohorts with unique ResponseId and explicit exclusions.
-- [ ] Run test and data stage. Expected: GREEN; original daily/trust and all-threat counts match recorded audit, with experience-QC exclusions separately counted.
-- [ ] Commit Task 1 with the ledger's dependency/eligibility rulings.
+- [x] Write tests asserting unanswered tasks stay NA, future plans are not current use, conflicting statuses fail, no-problems and skipped/contradictory frustration answers differ.
+- [x] Run tests before implementation. Expected: FAIL with missing extension helper.
+- [x] Implement fixed coding and role grouping; build cohorts with unique ResponseId and explicit exclusions.
+- [x] Run test and data stage. Expected: GREEN; original daily/trust and all-threat counts match recorded audit, with experience-QC exclusions separately counted.
+- [x] Commit Task 1 with the ledger's dependency/eligibility rulings.
 
 ### Task 2: Association models and standardized estimates
 
@@ -46,11 +46,11 @@
 
 **Interfaces:** Consumes both cohort objects; outputs multinomial/binary fitted RDS models, coefficients, standardized probabilities/contrasts, support diagnostics, nested tests, daily block and sensitivity estimates. Helpers fit_multinomial_checked(), multinomial_standardize(), binary_scenarios(), nested_comparison().
 
-- [ ] Write tests against finite-difference gradients of a three-class model and paired contrasts; include a binary two-scenario check and reject non-nested/different-sample LRTs.
-- [ ] Run before helper implementation. Expected: FAIL for missing helpers.
-- [ ] Implement covariance-aware estimators, fit all specified models and save stable artifacts; no feature selection.
-- [ ] Run tests and model stage. Expected: GREEN; probabilities sum to one, contrasts sum to zero across outcomes, all fits converge, eligible cohort Ns match Task 1.
-- [ ] Commit Task 2.
+- [x] Write tests against finite-difference gradients of a three-class model and paired contrasts; include a binary two-scenario check and reject non-nested/different-sample LRTs.
+- [x] Run before helper implementation. Expected: FAIL for missing helpers.
+- [x] Implement covariance-aware estimators, fit all specified models and save stable artifacts; no feature selection.
+- [x] Run tests and model stage. Expected: GREEN; probabilities sum to one, contrasts sum to zero across outcomes, all fits converge, eligible cohort Ns match Task 1.
+- [x] Commit Task 2.
 
 ### Task 3: Matched cross-validation comparisons
 
@@ -58,11 +58,11 @@
 
 **Interfaces:** Consumes fixed cohort/feature definitions and formulas; produces one OOF row per respondent/model, fold assignments, model metrics and paired improvements. Helpers stratify_multiclass(), score_probabilities(), cross_validate_models().
 
-- [ ] Write tests for three-class Brier/log loss, fixed/disjoint folds, training-only baseline, and same-ID coverage across models.
-- [ ] Run before implementation. Expected: FAIL for missing helpers.
-- [ ] Implement identical-fold multinomial and binary comparisons with no tuning or outcome-driven preprocessing.
-- [ ] Run tests and CV stage. Expected: GREEN; each model has exactly one held-out prediction per ID, probabilities valid, baseline uses training labels only.
-- [ ] Commit Task 3.
+- [x] Write tests for three-class Brier/log loss, fixed/disjoint folds, training-only baseline, and same-ID coverage across models.
+- [x] Run before implementation. Expected: FAIL for missing helpers.
+- [x] Implement identical-fold multinomial and binary comparisons with no tuning or outcome-driven preprocessing.
+- [x] Run tests and CV stage. Expected: GREEN; each model has exactly one held-out prediction per ID, probabilities valid, baseline uses training labels only.
+- [x] Commit Task 3.
 
 ### Task 4: Four main figures and English report
 
@@ -70,11 +70,11 @@
 
 **Interfaces:** Consumes completed Task 1-3 artifacts; produces four main figures plus labelled supplementary legacy figures, PDF, HTML, Chinese guide and integrated checks.
 
-- [ ] Integrate stages with explicit output groups, stage locks and stable writers; preserve old targets.
-- [ ] Draw all four figures; keep adopted flow and explicit figure-specific Ns. Review chart labels, intervals and legends.
-- [ ] Write findings-led prose using actual estimates and all stated interpretation limits; remove obsolete primary-binary claims.
-- [ ] Build in Docker and run complete test/artifact checks. Expected: GREEN and four embedded main graphics.
-- [ ] Render PDF and inspect every page. Expected: no clipped/overlapping text or hidden intervals. Commit Task 4.
+- [x] Integrate stages with explicit output groups, stage locks and stable writers; preserve old targets.
+- [x] Draw all four figures; keep adopted flow and explicit figure-specific Ns. Review chart labels, intervals and legends.
+- [x] Write findings-led prose using actual estimates and all stated interpretation limits; remove obsolete primary-binary claims.
+- [x] Build in Docker and run complete test/artifact checks. Expected: GREEN and four embedded main graphics.
+- [x] Render PDF and inspect every page. Expected: no clipped/overlapping text or hidden intervals. Commit Task 4.
 
 ### Task 5: Reproducibility, final review and delivery
 
