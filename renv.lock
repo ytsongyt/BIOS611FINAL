@@ -1441,6 +1441,12 @@
       "Maintainer": "Yihui Xie <xie@yihui.name>",
       "Repository": "RSPM"
     },
+    "nnet": {
+      "Package": "nnet",
+      "Version": "7.3.20",
+      "Source": "Repository",
+      "Repository": "CRAN"
+    },
     "pROC": {
       "Package": "pROC",
       "Version": "1.19.1",
