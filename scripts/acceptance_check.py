@@ -4,10 +4,12 @@ import subprocess,json,time
 ROOT=Path(__file__).resolve().parents[1]
 LOG=ROOT/'logs'
 LOG.mkdir(exist_ok=True)
-CLONE=ROOT/'_repro_check'
 results=[]
 BRANCH=subprocess.check_output(['git','branch','--show-current'],cwd=ROOT,text=True).strip()
 HEAD=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+# Preserve older acceptance copies; each source commit gets its own checkout.
+CLONE=ROOT/'_repro_check'/('extension-'+HEAD[:12])
+CLONE.parent.mkdir(exist_ok=True)
 
 def command(args,label,cwd=ROOT):
     start=time.monotonic()
@@ -26,8 +28,8 @@ if not CLONE.exists():
 else:
     remote=subprocess.check_output(['git','-C',str(CLONE),'remote','get-url','origin'],text=True).strip()
     if Path(remote).resolve()!=ROOT: raise RuntimeError('Unexpected existing clone origin')
-    command(['git','fetch','origin'],'accept_fetch',CLONE)
-    command(['git','merge','--ff-only','origin/'+BRANCH],'accept_update',CLONE)
+    clone_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=CLONE,text=True).strip()
+    if clone_head!=HEAD: raise RuntimeError('Acceptance clone has an unexpected source commit')
 
 docker(['make','clean'],'accept_clean')
 docker(['make','test'],'accept_fresh_tests')
