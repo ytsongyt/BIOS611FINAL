@@ -11,6 +11,7 @@ parse_workflow_items <- function(data,items=TASK_ITEMS) {
   as.data.frame(out,check.names=FALSE)
 }
 code_frustrations <- function(x) {
+  x <- trimws(x);x[!is.na(x) & !nzchar(x)] <- NA_character_
   tokens <- lapply(x,function(v)if(is.na(v))character()else unique(trimws(strsplit(v,';',fixed=TRUE)[[1]])))
   allowed <- c(unname(FRUSTRATION_OPTIONS),FRUSTRATION_NONE,FRUSTRATION_NONREGULAR,'Other (write in):')
   unknown <- setdiff(unique(unlist(tokens)),allowed)
@@ -19,7 +20,7 @@ code_frustrations <- function(x) {
   flags <- lapply(FRUSTRATION_OPTIONS,has)
   any_specific <- Reduce(`|`,flags)
   none <- has(FRUSTRATION_NONE);nonregular <- has(FRUSTRATION_NONREGULAR)
-  conflict <- none & any_specific
+  conflict <- none & (any_specific | has('Other (write in):'))
   skipped <- nonregular & !any_specific & !none & !has('Other (write in):')
   usable <- !is.na(x) & !conflict & !skipped
   out <- as.data.frame(lapply(flags,function(z)ifelse(usable,as.integer(z),NA_integer_)))

@@ -24,6 +24,7 @@ library(dplyr)
 rd <- function(n)readr::read_csv(paste0('tables/',n,'.csv'),show_col_types=FALSE)
 f <- rd('extension_cohort_flow');oldf <- rd('cohort_flow');mp <- rd('threat_multinomial_probabilities');mc <- rd('threat_multinomial_contrasts')
 coef <- rd('extension_coefficients');lt <- rd('extension_nested_tests');ip <- rd('trust_interaction_contrasts')
+qc <- rd('extension_qc_summary');
 cv <- rd('extension_cv_comparisons');cth <- rd('cv_threat_multinomial');ctr <- rd('cv_trust_comparison')
 pat <- rd('joint_response_patterns');marg <- rd('attitude_trust_marginals');ad <- rd('adoption_overall');tp <- rd('daily_task_contrasts')
 legacy <- rd('model_coefficients');legacypr <- rd('adjusted_probabilities');legacyct <- rd('adjusted_contrasts')
@@ -81,7 +82,7 @@ Coding experience is grouped as 0-4, 5-9, 10-19, and 20+ years. The main trust/t
 
 The daily task model includes current AI use for writing, debugging/fixing, documenting, and testing code. Current partial or mostly-AI use is compared with an observed answer indicating a future plan or no planned use. An item absent from all five workflow-status columns is unanswered, not non-use. No task appeared in multiple mutually exclusive statuses in the daily-user audit.
 
-The secondary experience block includes nominal complex-task performance and four frustration indicators: almost-correct outputs, time spent debugging AI-generated code, difficulty understanding it, and reduced confidence in one's own problem-solving. Complex-task non-use/unknown remains a category. Unanswered frustrations remain missing. Among daily users, 301 selected both no problems and a specific problem, and 119 selected only the nonregular-use option; these answers do not define interpretable experience indicators. They remain eligible for background/task analyses. A separate sensitivity excludes daily users reporting nonregular use from the interpretable experience sample (`r num(n('daily_experience_consistent'))` respondents).
+The secondary experience block includes nominal complex-task performance and four frustration indicators: almost-correct outputs, time spent debugging AI-generated code, difficulty understanding it, and reduced confidence in one's own problem-solving. Complex-task non-use/unknown remains a category. Unanswered frustrations remain missing. Among daily users, `r num(qc$n[qc$flag=='frust_no_problem_conflict'])` selected both no problems and a problem (including write-in other), and `r num(qc$n[qc$flag=='frust_nonregular_only'])` selected only the nonregular-use option; these answers do not define interpretable experience indicators. They remain eligible for background/task analyses. A separate sensitivity excludes daily users reporting nonregular use from the interpretable experience sample (`r num(n('daily_experience_consistent'))` respondents).
 
 ```{r page3, results='asis'}
 page()
@@ -205,11 +206,11 @@ knitr::kable(x,caption='Daily task associations, n = 13,773. Odds ratios are con
 ```
 
 ```{r supp_experience}
-x <- coef %>% filter(model %in% c('daily_experience','daily_experience_consistent'),grepl('^(AIComplex|frust_)',term)) %>% mutate(Term=case_when(grepl('Very well',term)~'Complex: very well',grepl('Neither',term)~'Complex: neutral',grepl('AIComplexBad',term)~'Complex: bad',grepl('Very poor',term)~'Complex: very poor',grepl("I don't",term)~'Complex: non-use/unknown',term=='frust_almost_right'~'Almost-correct outputs',term=='frust_debug_time'~'Debugging burden',term=='frust_understanding'~'Difficult to understand',TRUE~'Reduced own confidence'),value=sprintf('%.2f [%.2f, %.2f]',OR,lower,upper),Model=ifelse(model=='daily_experience','Main (n=13,180)','Nonregular excluded (n=12,962)')) %>% select(Term,Model,value) %>% tidyr::pivot_wider(names_from=Model,values_from=value)
+x <- coef %>% filter(model %in% c('daily_experience','daily_experience_consistent'),grepl('^(AIComplex|frust_)',term)) %>% mutate(Term=case_when(grepl('Very well',term)~'Complex: very well',grepl('Neither',term)~'Complex: neutral',grepl('AIComplexBad',term)~'Complex: bad',grepl('Very poor',term)~'Complex: very poor',grepl("I don't",term)~'Complex: non-use/unknown',term=='frust_almost_right'~'Almost-correct outputs',term=='frust_debug_time'~'Debugging burden',term=='frust_understanding'~'Difficult to understand',TRUE~'Reduced own confidence'),value=sprintf('%.2f [%.2f, %.2f]',OR,lower,upper),Model=ifelse(model=='daily_experience',paste0('Main (n=',num(n('daily_experience')),')'),paste0('Nonregular excluded (n=',num(n('daily_experience_consistent')),')'))) %>% select(Term,Model,value) %>% tidyr::pivot_wider(names_from=Model,values_from=value)
 knitr::kable(x,caption='Secondary concurrent experience associations, aOR [95% CI]. Complex-task reference: good but not great. Frustration reference: that problem not selected in an interpretable response.')
 ```
 
-The background, task, and experience block comparisons use the same 13,180 respondents. Their likelihood-ratio statistics were `r two(lt$statistic[lt$small=='daily_common_background'])` on 4 df and `r two(lt$statistic[lt$small=='daily_common_tasks'])` on 9 df (both p <0.001). These are in-sample fit comparisons, not estimates of causal explanation or held-out daily-distrust prediction. Full background coefficients, eligibility flags, selection comparisons, and descriptive task tables accompany the analysis.
+The background, task, and experience block comparisons use the same `r num(n('daily_experience'))` respondents. Their likelihood-ratio statistics were `r two(lt$statistic[lt$small=='daily_common_background'])` on 4 df and `r two(lt$statistic[lt$small=='daily_common_tasks'])` on 9 df (both p <0.001). These are in-sample fit comparisons, not estimates of causal explanation or held-out daily-distrust prediction. Full background coefficients, eligibility flags, selection comparisons, and descriptive task tables accompany the analysis.
 
 ```{r supp_cv}
 x <- bind_rows(mutate(cth,Outcome='Threat, 3 categories'),mutate(ctr,Outcome='Accuracy trust, binary')) %>% filter(fold=='OOF pooled') %>% mutate(`Log loss`=sprintf('%.4f',log_loss),Brier=sprintf('%.4f',brier)) %>% select(Outcome,Model=model,`Log loss`,Brier)
@@ -223,6 +224,16 @@ page()
 ## Original analyses and adoption context
 
 The original Yes/No threat model remains a separate supplementary analysis: among 20,028 definitive-answer respondents, highly trust versus neutral had an aOR of `r two(legacy$OR[legacy$model=='threat' & legacy$term=='trust_levelHighly trust'])` (95% CI `r two(legacy$lower[legacy$model=='threat' & legacy$term=='trust_levelHighly trust'])`-`r two(legacy$upper[legacy$model=='threat' & legacy$term=='trust_levelHighly trust'])`) and an adjusted probability difference of `r one(legacyct$difference_pp[legacyct$model=='threat' & legacyct$level=='Highly trust'])` points. The original additive trust model gave a daily-versus-low-frequency aOR of `r two(legacy$OR[legacy$model=='trust' & legacy$term=='use_frequencyDaily'])` (95% CI `r two(legacy$lower[legacy$model=='trust' & legacy$term=='use_frequencyDaily'])`-`r two(legacy$upper[legacy$model=='trust' & legacy$term=='use_frequencyDaily'])`). Their original professional-developer, age, experience and outcome-coding sensitivities remain available, with their original estimands; they do not replace analysis of the three-category outcome.
+
+```{r supp_binary_threat, fig.cap='Supplementary definitive-answer model. Panel A retains all 25,857 paired threat answers, including unsure. Panel B shows the original adjusted Yes probability among 20,028 current users answering Yes or No, adjusted for frequency, experience and developer category. Its conditional estimand differs from the primary three-category model.'}
+knitr::include_graphics('figures/fig04_trust_threat.png')
+```
+
+```{r page12, results='asis'}
+page()
+```
+
+## Adoption context and reproducibility
 
 Among 33,720 respondents answering the AI-use question, `r sprintf('%.1f%%',sum(ad$pct[ad$response %in% c('Daily','Weekly','Monthly / infrequently')]))` reported current use and `r sprintf('%.1f%%',ad$pct[ad$response=='Daily'])` daily use. Another 15,471 records lacked that answer. The single-year distribution provides context, without identifying the pace of adoption or change over time.
 

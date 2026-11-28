@@ -6,7 +6,7 @@ stopifnot(all(p$n==nrow(x$threat)),all(p$estimate>=p$lower & p$estimate<=p$upper
  all(p$lower>=0 & p$upper<=1),max(abs(tapply(p$estimate,p$level,sum)-1))<1e-9,
  max(abs(tapply(z$difference_pp,z$level,sum)))<1e-8)
 stopifnot(identical(m$threat_M3$analysis_ids,x$threat$ResponseId),
- nrow(x$daily_tasks)==13773,nrow(x$daily_experience)==13180,
+ nrow(x$daily_tasks)==13773,nrow(x$daily_experience)==13170,
  all(complete.cases(x$daily_experience[c('AIComplex',names(FRUSTRATION_OPTIONS))])))
 for(pair in list(c('oof_threat_multinomial','threat'),c('oof_trust_comparison','trust'))) {
  o <- readr::read_csv(paste0('derived_data/',pair[1],'.csv'),show_col_types=FALSE)

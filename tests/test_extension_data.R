@@ -16,3 +16,9 @@ stopifnot(is.na(f$frust_almost_right[1]),f$frust_almost_right[2]==0,f$frust_almo
  f$frust_nonregular[5],f$frust_almost_right[6]==1)
 stopifnot(inherits(try(code_frustrations('unrecognized answer'),silent=TRUE),'try-error'))
 cat('PASS: missing/plan/current workflow states, conflicting matrix answers and frustration eligibility\n')
+
+# Other is a problem answer too; contradictory none/other must stay unknown.
+f <- code_frustrations(c(paste('Other (write in):',FRUSTRATION_NONE,sep=';'),'Other (write in):','', '  '))
+stopifnot(f$frust_no_problem_conflict[1],all(is.na(f[1,names(FRUSTRATION_OPTIONS)])),
+ all(f[2,names(FRUSTRATION_OPTIONS)]==0),all(is.na(f[3,names(FRUSTRATION_OPTIONS)])),
+ all(is.na(f[4,names(FRUSTRATION_OPTIONS)])),all(f$frust_unanswered[3:4]))

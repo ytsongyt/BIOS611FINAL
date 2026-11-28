@@ -2,20 +2,19 @@ source('config/analysis.R');source('config/extension.R');source('scripts/data_ut
 source('scripts/extension_model_utils.R');source('scripts/extension_cv_utils.R')
 library(dplyr)
 c <- readRDS('derived_data/extension_cohorts.rds')
+old <- readr::read_csv('derived_data/oof_predictions.csv',show_col_types=FALSE)
+folds <- legacy_folds(old,c$trust$ResponseId)
 a <- cross_validate_models(c$threat,'AIThreat',THREAT_FORMULAS,'multinomial')
+b <- cross_validate_models(c$trust,'trust_binary',TRUST_CV_FORMULAS,'binomial',folds)
+# Validate every prediction before publishing either outcome's artifacts.
+z <- b$oof[b$oof$model=='Full',]
+verify_legacy_oof(transform(z,p=p2),old)
 write_csv_stable(a$oof,'derived_data/oof_threat_multinomial.csv')
 write_csv_stable(a$metrics,'tables/cv_threat_multinomial.csv')
 write_csv_stable(a$folds,'tables/folds_threat_multinomial.csv')
-old <- readr::read_csv('derived_data/oof_predictions.csv',show_col_types=FALSE)
-stopifnot(setequal(old$ResponseId,c$trust$ResponseId))
-folds <- old$fold[match(c$trust$ResponseId,old$ResponseId)]
-b <- cross_validate_models(c$trust,'trust_binary',TRUST_CV_FORMULAS,'binomial',folds)
 write_csv_stable(b$oof,'derived_data/oof_trust_comparison.csv')
 write_csv_stable(b$metrics,'tables/cv_trust_comparison.csv')
 write_csv_stable(b$folds,'tables/folds_trust_comparison.csv')
-# The original full trust model must reproduce every held-out probability.
-z <- b$oof[b$oof$model=='Full',];old <- old[match(z$ResponseId,old$ResponseId),]
-verify_legacy_oof(transform(z,p=p2),old)
 pairs_a <- c(lapply(names(THREAT_FORMULAS),function(x)c('Baseline',x)),list(c('M0','M1'),c('M0','M2'),c('M1','M3'),c('M2','M3')))
 pairs_b <- c(lapply(names(TRUST_CV_FORMULAS),function(x)c('Baseline',x)),list(c('Full','Interaction')))
 gains <- bind_rows(mutate(paired_cv_comparisons(a$oof,pairs_a),outcome='Threat (3 categories)'),

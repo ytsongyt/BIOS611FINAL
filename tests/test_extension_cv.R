@@ -27,3 +27,14 @@ stopifnot('OOF equivalence guard must exist'=exists('verify_legacy_oof'))
 verify_legacy_oof(a,b)
 b$fold[2] <- 1
 stopifnot(inherits(try(verify_legacy_oof(a,b),silent=TRUE),'try-error'))
+
+# Validate imported original folds before alignment can discard duplicate IDs.
+stopifnot('Legacy fold import guard must exist'=exists('legacy_folds'))
+original <- data.frame(ResponseId=1:10,fold=rep(1:5,2),p=.5,y=rep(0:1,5))
+stopifnot(identical(legacy_folds(original,10:1),rev(original$fold)))
+stopifnot(inherits(try(legacy_folds(rbind(original,original[1,]),1:10),silent=TRUE),'try-error'),
+ inherits(try(legacy_folds(original[-1,],1:10),silent=TRUE),'try-error'))
+# A factor level seen only in one held-out fold must fail, not get a fabricated prediction.
+d$rare <- factor(ifelse(f==1,'heldout_only',ifelse(d$ResponseId %% 2==0,'common_a','common_b')))
+error <- try(cross_validate_models(d,'y',list(Rare=y~rare),'multinomial',f),silent=TRUE)
+stopifnot(inherits(error,'try-error'),grepl('Unseen held-out factor level',as.character(error)))

@@ -14,7 +14,7 @@ EXT_MODEL_OUTPUTS := models/extension_models.rds tables/threat_multinomial_proba
 EXT_CV_OUTPUTS := derived_data/oof_threat_multinomial.csv tables/cv_threat_multinomial.csv tables/folds_threat_multinomial.csv derived_data/oof_trust_comparison.csv tables/cv_trust_comparison.csv tables/folds_trust_comparison.csv tables/extension_cv_comparisons.csv
 DATA_FILES := archive/survey_results_public.csv archive/survey_results_schema.csv archive/2025_Developer_Survey_Tool.pdf
 CHECK_OUTPUTS := logs/check_artifacts.json logs/session_info.txt logs/check_extension.json
-TEST_FILES := $(wildcard tests/test_*.R) tests/run_all.R
+TEST_FILES := $(wildcard tests/test_*.R) $(wildcard tests/test_*.py) tests/run_all.R scripts/acceptance_utils.py
 
 .PHONY: all clean check test data-check figures models extensions
 all: report.pdf report.html RESULTS_SUMMARY_ZH.md
@@ -55,10 +55,10 @@ figures/fig04_trust_threat.png: tables/fig04_data.csv tables/adjusted_probabilit
 $(EXT_DATA_OUTPUTS): derived_data/cohorts.rds archive/survey_results_public.csv config/extension.R scripts/extension_data_utils.R scripts/prepare_extension.R scripts/data_utils.R scripts/run_stage.sh
 	@STAGE_OUTPUTS="$(EXT_DATA_OUTPUTS)" bash scripts/run_stage.sh extension-data "$@" scripts/prepare_extension.R $^
 
-$(EXT_MODEL_OUTPUTS): $(EXT_DATA_OUTPUTS) models/trust_glm.rds config/analysis.R config/extension.R scripts/extension_model_utils.R scripts/fit_extension_models.R scripts/model_utils.R scripts/data_utils.R scripts/run_stage.sh
+$(EXT_MODEL_OUTPUTS): derived_data/extension_cohorts.rds models/trust_glm.rds config/analysis.R config/extension.R scripts/extension_model_utils.R scripts/fit_extension_models.R scripts/model_utils.R scripts/data_utils.R scripts/run_stage.sh
 	@STAGE_OUTPUTS="$(EXT_MODEL_OUTPUTS)" bash scripts/run_stage.sh extension-models "$@" scripts/fit_extension_models.R $^
 
-$(EXT_CV_OUTPUTS): $(EXT_DATA_OUTPUTS) derived_data/oof_predictions.csv config/analysis.R config/extension.R scripts/extension_model_utils.R scripts/extension_cv_utils.R scripts/cross_validate_extension.R scripts/model_utils.R scripts/data_utils.R scripts/run_stage.sh
+$(EXT_CV_OUTPUTS): derived_data/extension_cohorts.rds derived_data/oof_predictions.csv config/analysis.R config/extension.R scripts/extension_model_utils.R scripts/extension_cv_utils.R scripts/cross_validate_extension.R scripts/model_utils.R scripts/data_utils.R scripts/run_stage.sh
 	@STAGE_OUTPUTS="$(EXT_CV_OUTPUTS)" bash scripts/run_stage.sh extension-cv "$@" scripts/cross_validate_extension.R $^
 
 figures/fig01_frequency_experience.png: tables/trust_interaction_probabilities.csv tables/trust_interaction_contrasts.csv tables/extension_nested_tests.csv scripts/fig_extension01.R scripts/extension_plot_utils.R scripts/plot_utils.R config/extension.R

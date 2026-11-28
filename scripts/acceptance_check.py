@@ -1,15 +1,15 @@
 """Fresh-clone and Make recovery acceptance, using only the standard library."""
 from pathlib import Path
 import subprocess,json,time
+from acceptance_utils import new_acceptance_clone
 ROOT=Path(__file__).resolve().parents[1]
 LOG=ROOT/'logs'
 LOG.mkdir(exist_ok=True)
 results=[]
 BRANCH=subprocess.check_output(['git','branch','--show-current'],cwd=ROOT,text=True).strip()
 HEAD=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
-# Preserve older acceptance copies; each source commit gets its own checkout.
-CLONE=ROOT/'_repro_check'/('extension-'+HEAD[:12])
-CLONE.parent.mkdir(exist_ok=True)
+# Allocate a new empty directory even when the source commit is unchanged.
+CLONE=new_acceptance_clone(ROOT,HEAD)
 
 def command(args,label,cwd=ROOT):
     start=time.monotonic()
@@ -23,18 +23,24 @@ def command(args,label,cwd=ROOT):
 def docker(args,label):
     command(['docker','run','--rm','--platform','linux/amd64','-v',str(CLONE)+':/project','-w','/project','bios611-ai-survey',*args],label)
 
-if not CLONE.exists():
-    command(['git','clone','--no-local',str(ROOT),str(CLONE)],'accept_clone')
-else:
-    remote=subprocess.check_output(['git','-C',str(CLONE),'remote','get-url','origin'],text=True).strip()
-    if Path(remote).resolve()!=ROOT: raise RuntimeError('Unexpected existing clone origin')
-    clone_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=CLONE,text=True).strip()
-    if clone_head!=HEAD: raise RuntimeError('Acceptance clone has an unexpected source commit')
+command(['git','clone','--no-local',str(ROOT),str(CLONE)],'accept_clone')
 
 docker(['make','clean'],'accept_clean')
 docker(['make','test'],'accept_fresh_tests')
 docker(['make','-j2','all'],'accept_fresh_all')
 docker(['make','-q','all'],'accept_fresh_incremental')
+
+# Recovering a descriptive table cannot invalidate either heavy analysis stage.
+unchanged=['models/extension_models.rds','derived_data/oof_threat_multinomial.csv',
+ 'derived_data/oof_trust_comparison.csv','figures/fig01_frequency_experience.png',
+ 'figures/fig02_paired_daily.png','figures/fig03_threat_multinomial.png','figures/fig04_model_comparison.png']
+mtimes={name:(CLONE/name).stat().st_mtime_ns for name in unchanged}
+docker(['rm','tables/extension_selection.csv'],'accept_remove_data_sibling')
+docker(['make','-j2','all'],'accept_missing_data_sibling')
+docker(['make','-q','all'],'accept_data_recovery_incremental')
+for name,oldtime in mtimes.items():
+    if (CLONE/name).stat().st_mtime_ns!=oldtime:
+        raise RuntimeError('Descriptive recovery invalidated '+name)
 
 # Missing siblings must be recreated without rewriting byte-identical siblings.
 fig2=CLONE/'figures/fig02_paired_daily.png'

@@ -17,3 +17,5 @@ planning/pdf_preview
 .DS_Store
 
 planning/*/before
+
+**/__pycache__

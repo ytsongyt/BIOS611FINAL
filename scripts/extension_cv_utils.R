@@ -70,3 +70,11 @@ verify_legacy_oof <- function(new,old,tolerance=1e-9) {
   if(anyNA(new$p) || anyNA(old$p) || max(abs(new$p-old$p))>tolerance)stop('OOF prediction mismatch')
   invisible(TRUE)
 }
+
+# Validate source rows before match() can silently discard duplicated IDs.
+legacy_folds <- function(original,ids) {
+  if(anyNA(original$ResponseId) || anyDuplicated(original$ResponseId) || anyNA(ids) || anyDuplicated(ids) ||
+     !setequal(original$ResponseId,ids))stop('Invalid legacy OOF respondent IDs')
+  if(anyNA(original$fold) || !setequal(unique(original$fold),1:5))stop('Invalid legacy OOF folds')
+  original$fold[match(ids,original$ResponseId)]
+}
