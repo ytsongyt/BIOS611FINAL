@@ -19,3 +19,8 @@ planning/pdf_preview
 planning/*/before
 
 **/__pycache__
+
+supplement.pdf
+supplement.html
+supplement_files
+supplement_cache

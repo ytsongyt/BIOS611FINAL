@@ -1,7 +1,7 @@
 # AI use, accuracy trust and perceived job threat
 
 A BIOS 611 project analysing the 2025 Stack Overflow Developer Survey. Four
-main figures connect frequency and experience, paired favorability/trust responses,
+main figures connect frequency and accuracy trust, paired favorability/trust responses,
 daily-user task associations, three-category career threat and model comparison. All results are descriptive or
 associational within an opt-in survey. No causal or population-representative
 claims are made.
@@ -31,7 +31,7 @@ docker build --platform linux/amd64 -t bios611-ai-survey .
 docker run --rm --platform linux/amd64 -v "$PWD":/project -w /project bios611-ai-survey make -j2 all
 ```
 
-This produces `report.pdf` and a self-contained `report.html`, four main PNG figures plus preserved supplementary graphics,
+This produces `report.pdf` / `report.html` and a separate `supplement.pdf` / `supplement.html`, four main figures, an unnumbered sample flow, and two supplementary figures,
 CSV tables, fitted models and checks. The base image is pinned by digest;
 `renv.lock` freezes the R 4.6.1 dependency environment. The image is AMD64 and
 runs through Docker's emulation on ARM Macs. Image construction retrieves packages;
@@ -51,11 +51,12 @@ ZIP, extracted source data, provenance and planning materials.
 ## Report and outputs
 
 - `report.Rmd`: English report source in Background, Methods, Results and Discussion format; reads completed analysis artifacts.
-- `report.pdf` / `report.html`: findings-led English report with four main figures and supplementary estimates.
-- `figures/fig01_frequency_experience.png` / `.pdf`: five-level trust distributions, experience-specific probabilities and daily-minus-monthly contrasts.
-- `figures/fig02_paired_daily.png`: adopted paired-response flow, task probability differences and experience-associated distrust among daily users; shown on a landscape page. Ribbons encode counts, not temporal changes.
+- `report.pdf` / `report.html`: focused English main report with four figures, all portrait.
+- `supplement.Rmd` / `supplement.pdf` / `supplement.html`: separate technical methods, complete estimates, model comparisons and supplementary figures.
+- `figures/fig01_frequency_experience.png` / `.pdf`: five-level trust distributions and overall standardized trust probabilities. Experience-specific estimates appear in `supp02_experience`.
+- `figures/fig02_paired_daily.png`: paired-response flow plus task/frustration probability differences among daily users, arranged vertically on a portrait page. Ribbons encode counts, not temporal changes.
 - `figures/fig03_threat_multinomial.png`: adjusted No, unsure and Yes probabilities and three shared-scale contrast facets against neutral trust.
-- `figures/fig04_model_comparison.png`: matched out-of-fold log-loss lollipops with five fold-specific points and incremental gains; Brier remains in the supplementary table.
+- `figures/fig04_model_comparison.png`: matched out-of-fold log-loss lollipops with direct pooled labels and five fold-specific points; Brier remains in the supplementary table.
 - Original `fig01_ai_use.png` through `fig04_trust_threat.png`: preserved legacy/supplementary graphics.
 - `tables/`: eligibility, task/experience coding checks, OR/RRR coefficients, standardized probabilities and contrasts, nested tests, diagnostics and matched CV scores.
 - `models/extension_models.rds`: multinomial, daily-user and interaction model objects; original binary models remain available.
@@ -81,6 +82,8 @@ make test              # focused behavioural tests
 make check             # tests + integrated artifact checks
 make report.pdf        # all needed upstream artifacts + PDF
 make report.html       # same artifacts + self-contained HTML
+make supplement.pdf    # separate supplementary methods/results
+make supplement.html   # self-contained supplementary HTML
 ```
 
 Local execution requires the R packages in `renv.lock`, Pandoc and XeLaTeX. The
@@ -109,3 +112,5 @@ and any deviations from the original plan. No remote repository has been publish
 The original review is retained in `planning/FINAL_REVIEW.md`; the November 27 extension is documented in `planning/analysis_extension_2026-11-27/`, with final verification in `VALIDATION.md`. The base/R package versions are locked; TeX packages are installed from the live TeX Live 2026 repository, so a future PDF need not be byte-identical.
 
 The November 27 visual revision uses native-width Helvetica vector PDFs in the PDF report, PNGs in HTML, and at least 9 pt actual figure text. Supplementary figures follow the same style. Complete AIC and both nested LRT tables appear in the supplement. See `planning/visual_revision_2026-11-27/VALIDATION.md`. No statistical model was added or refitted for this revision.
+
+The November 28 editorial revision focuses the main question on whether frequent use implies trust and reassurance about work. No models or held-out predictions were refitted. `scripts/prepare_presentation.R` derives four frustration probability contrasts from the saved experience fit and checks their means and standard errors independently. Main figures use portrait layouts and a shared probability-difference scale for tasks/frustrations; complex-task ratings and experience interactions are in the separate supplement. See `planning/focused_report_2026-11-28/VALIDATION.md`.

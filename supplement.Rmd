@@ -1,0 +1,183 @@
+---
+title: "Supplementary Methods and Results"
+subtitle: "AI Engagement, Accuracy Trust, and Perceived Job Threat"
+date: "November 28, 2026"
+output:
+  pdf_document:
+    latex_engine: xelatex
+    fig_caption: true
+  html_document:
+    self_contained: true
+    theme: readable
+fontsize: 10pt
+geometry: margin=0.75in
+header-includes:
+  - \usepackage{float}
+  - \floatplacement{figure}{H}
+  - \renewcommand{\figurename}{Supplementary Figure}
+  - \renewcommand{\tablename}{Supplementary Table}
+---
+
+```{r setup, include=FALSE}
+source('scripts/report_setup.R')
+```
+
+# Supplementary Methods
+
+## Data cleaning and response coding
+
+The public file contains 49,191 unique records and 172 variables; its SHA-256 matches Stack Overflow's official archive. The methodology page reported 49,009 analysed responses when verified. The difference remains unresolved; no arbitrary records were removed. Fieldwork ran May 29–June 23, 2025, with voluntary recruitment primarily through Stack Overflow. Archived provenance is in `source_data/`.
+
+Current use comprises daily, weekly, and monthly/infrequent answers; missing answers are not non-use. The paired flow combines favorable/very favorable sentiment and the intensity levels of trust/distrust, retaining neutral trust and indifferent/unsure sentiment. Binary trust is somewhat/highly trust versus neutral/distrust; explicit distrust is somewhat/highly distrust versus neutral/trust. The outcomes are not complements. Threat models treat five-level trust as nominal.
+
+Experience groups are 0–4, 5–9, 10–19, and 20+ years. Trust/threat models use MainBranch. Daily-user models use employment and six fixed role groups: software development, data/AI, infrastructure/security, architecture/leadership, research/student, and other. The outcome-independent mapping is enumerated in `config/extension.R`.
+
+Writing, debugging/fixing, documenting, and testing tasks use five workflow statuses: current partial AI, current mostly AI, future partial use, future mostly use, and no planned use. Current use is compared with observed future/no-plan answers. Absence from every column is missing, not non-use. No task had mutually exclusive statuses in the daily-user audit.
+
+Experience variables include nominal complex-task performance (retaining non-use/unknown) and four frustrations: almost-correct outputs, extra debugging time, difficulty understanding code, and reduced own confidence. Unanswered frustrations remain missing. Daily users included `r num(qc$n[qc$flag=='frust_no_problem_conflict'])` contradictory no-problem/problem selections (including other) and `r num(qc$n[qc$flag=='frust_nonregular_only'])` nonregular-use-only answers; these are ineligible for experience indicators but may enter other models. A sensitivity excludes all nonregular-use selections from otherwise interpretable responses.
+
+## Missingness and sample selection
+
+Question-specific eligibility retains records missing unrelated items. These populations overlap. The original and extension selection tables in `tables/` describe selection; complete-case adjustment does not correct it.
+
+```{r full_populations}
+x <- data.frame(Population=c('All records','AI-use question answered','Current users','Paired favorability/trust','Trust item among current users','Trust model','Paired trust/threat','Three-category threat model','Original definitive-answer model','Daily users answering trust','Daily background model','Daily task model','Daily experience model','Experience: nonregular excluded'),N=c(on('D0'),on('D1'),on('U'),on('D2'),on('D3'),n('trust'),on('D4'),n('threat'),on('M2'),n('daily_observed'),n('daily_background'),n('daily_tasks'),n('daily_experience'),n('daily_experience_consistent')))
+x <- cbind(x[1:7,],x[8:14,]);names(x) <- c('Population','N','Population','N')
+knitr::kable(x,format.args=list(big.mark=','),caption='Detailed populations, displayed in two independent columns; counts overlap and are not additive.')
+```
+
+```{r sp2, results='asis'}
+page()
+```
+
+## Model specifications and standardization
+
+The additive binary trust model includes frequency, coding experience, and MainBranch. An exploratory model adds frequency-by-experience interaction. The overall interaction LRT is on the log-odds scale. Its twelve frequency/experience combinations are standardized to the same observed MainBranch distribution. Daily/weekly versus monthly/infrequent contrasts are calculated within experience groups.
+
+Multinomial logistic regression retains No, Unsure, and Yes threat answers, with No as the reference outcome. Four models use the same 25,590 complete cases: M0 includes experience and MainBranch; M1 adds frequency; M2 adds five-level trust to M0; M3 includes both frequency and trust. LRTs compare M1 with M3 and M2 with M3. M1 and M2 are not nested, so they are compared using AIC and held-out scores rather than an LRT.
+
+Daily-user logistic models have explicit distrust as the outcome. The background model includes experience, employment, and role group. The task model adds four task indicators. The experience model adds complex-task evaluation and all four frustrations. Main task estimates use 13,773 task-complete respondents. Experience estimates use 13,170 experience-complete respondents. Additional block comparisons refit the background and task models to those same 13,170 IDs; these existing fits support valid nested comparisons.
+
+For a category or binary indicator, standardized probabilities average fitted predictions after assigning the compared value to every respondent in that model's empirical covariate distribution. Other covariates are retained. In the interaction analysis, both frequency and experience are assigned. Thus these are covariate-standardized associations, not identified intervention effects. Their validity depends on model specification and covariate support; they need not equal observed subgroup percentages.
+
+Delta-method intervals use the full fitted coefficient covariance. Probability intervals are logit-transformed; contrasts use paired gradients and include covariance between the two standardized predictions. Descriptive paired proportions use Wilson intervals. All intervals are pointwise, without multiplicity correction or adjustment for selection. The new presentation of frustration differences uses the saved experience model without refitting. Its mean predictions and contrast standard errors were independently checked against direct prediction and finite-difference gradients.
+
+Binary coefficients are conditional adjusted odds ratios (aORs), not probability ratios. Exponentiated multinomial coefficients compare Yes or Unsure with No and are labelled relative-risk ratios (RRRs); they are not ratios of the standardized marginal probabilities. Main plots emphasize probability differences because the probability scale is easier to interpret.
+
+## Predictive evaluation, sensitivity analyses, and reproducibility
+
+Five-fold CV compares threat models with training-fold class proportions. Binary trust comparisons include frequency-only, background-only, additive, and interaction models using the original fixed folds. Every model within an outcome uses identical respondents and splits, with one held-out prediction per respondent. No variable selection or tuning uses these folds. Log loss uses natural logarithms. Multiclass Brier scores are mean summed squared class errors (range 0–2); binary Brier scores are mean squared positive-class errors (range 0–1). Their absolute values should not be compared across outcomes.
+
+Relative loss improvement is 100 times (reference loss minus model loss), divided by reference loss. Main Figure 4 uses the prevalence-only reference within each outcome. Incremental comparisons instead divide by the stated smaller model's loss. Fold-specific values show variation across five held-out partitions; they are not confidence intervals or independent replications.
+
+The original Yes/No threat model, professional-developer restrictions, age adjustment, alternative experience specification, and trust/outcome codings remain in the original sensitivity tables. They have their original samples and estimands. Daily-user and interaction extensions were proposed after the initial findings, so they are exploratory. Main emphasis is the frequency–trust association and the three-category trust–threat relationship. No new model or CV fit was introduced for the November 28 editorial revision.
+
+The Makefile rebuilds source checks, cohorts, fitted models, matched-fold predictions, figures, and both PDF/HTML documents from the tracked archive. The Docker base is pinned by digest and R dependencies are fixed in `renv.lock`; TeX packages use the live TeX Live 2026 repository, so future PDF bytes need not be identical. Response flags, covariate-support counts, full coefficients, fold assignments, diagnostics, and runtime records accompany the project.
+
+```{r sp3, results='asis'}
+page()
+```
+
+# Supplementary Results
+
+## Three-category job-threat estimates
+
+```{r supp_multinomial_contrasts}
+x <- mc %>% filter(level!=reference) %>% mutate(Comparison=paste(level,'vs neutral'),Outcome=ifelse(outcome=="I'm not sure",'Unsure',outcome),`Difference (pp), 95% CI`=sprintf('%.1f [%.1f, %.1f]',difference_pp,lower_pp,upper_pp)) %>% select(Comparison,Outcome,`Difference (pp), 95% CI`)
+knitr::kable(x,caption='All accuracy-trust contrasts from the multinomial model; pointwise intervals without multiplicity correction.')
+```
+
+```{r supp_rrr}
+x <- coef %>% filter(model=='threat_M3',grepl('^(trust_level|use_frequency)',term)) %>% mutate(Outcome=ifelse(outcome=="I'm not sure",'Unsure vs No','Yes vs No'),Term=sub('trust_level','',sub('use_frequency','',term)),`RRR [95% CI]`=sprintf('%.2f [%.2f, %.2f]',RRR,lower,upper)) %>% select(Outcome,Term,`RRR [95% CI]`)
+knitr::kable(x,caption='Multinomial category-relative ratios: neutral is the trust reference; monthly/infrequent is the frequency reference. Full coefficients are supplied as CSV.')
+```
+```{r sp4, results='asis'}
+page()
+```
+
+## Nested model comparisons and daily tasks
+
+```{r supp_aic}
+x <- rd('extension_model_diagnostics') %>% filter(model %in% paste0('threat_M',0:3)) %>% mutate(Model=sub('threat_','',model),N=num(n),Parameters=df,AIC=sprintf('%.2f',AIC)) %>% select(Model,N,Parameters,AIC)
+knitr::kable(x,caption='AIC for career-threat models on the same 25,590 respondents. M0: experience + MainBranch; M1: M0 + frequency; M2: M0 + trust; M3: M0 + both.')
+```
+
+```{r supp_lrt}
+x <- lt %>% filter((small=='threat_M1' & large=='threat_M3') | (small=='threat_M2' & large=='threat_M3')) %>% mutate(Comparison=ifelse(small=='threat_M1','Add trust: M1 to M3','Add frequency: M2 to M3'),`LR statistic`=sprintf('%.2f',statistic),DF=df,`p value`=formatC(p_value,format='e',digits=2),`Smaller AIC`=sprintf('%.2f',AIC_small),`Larger AIC`=sprintf('%.2f',AIC_large)) %>% select(Comparison,`LR statistic`,DF,`p value`,`Smaller AIC`,`Larger AIC`)
+knitr::kable(x,caption='The two nested comparisons retain identical IDs and outcome definitions. M1 and M2 are not nested and are not compared by LRT.')
+```
+
+```{r supp_daily}
+x <- coef %>% filter(model=='daily_tasks',term %in% tp$task) %>% left_join(tp,by=c('term'='task')) %>% mutate(Task=c('Writing','Debugging / fixing','Documenting','Testing')[match(term,c('task_write','task_debug','task_document','task_test'))],`aOR [95% CI]`=sprintf('%.2f [%.2f, %.2f]',OR,lower,upper),`Difference (pp) [95% CI]`=sprintf('%.1f [%.1f, %.1f]',difference_pp,lower_pp,upper_pp)) %>% select(Task,`aOR [95% CI]`,`Difference (pp) [95% CI]`)
+knitr::kable(x,caption='Daily task associations, n = 13,773. Odds ratios are conditional; probability differences are standardized over the same model sample.')
+```
+```{r sp5, results='asis'}
+page()
+```
+
+## Daily-user experiences
+
+```{r supp_experience}
+x <- coef %>% filter(model %in% c('daily_experience','daily_experience_consistent'),grepl('^(AIComplex|frust_)',term)) %>% mutate(Term=case_when(grepl('Very well',term)~'Complex: very well',grepl('Neither',term)~'Complex: neutral',grepl('AIComplexBad',term)~'Complex: bad',grepl('Very poor',term)~'Complex: very poor',grepl("I don't",term)~'Complex: non-use/unknown',term=='frust_almost_right'~'Almost-correct outputs',term=='frust_debug_time'~'Debugging burden',term=='frust_understanding'~'Difficult to understand',TRUE~'Reduced own confidence'),value=sprintf('%.2f [%.2f, %.2f]',OR,lower,upper),Model=ifelse(model=='daily_experience',paste0('Main (n=',num(n('daily_experience')),')'),paste0('Nonregular excluded (n=',num(n('daily_experience_consistent')),')'))) %>% select(Term,Model,value) %>% tidyr::pivot_wider(names_from=Model,values_from=value)
+knitr::kable(x,caption='Secondary concurrent experience associations, aOR [95% CI]. Complex-task reference: good but not great. Frustration reference: that problem not selected in an interpretable response.')
+```
+
+Complex-task evaluation and accuracy trust are closely related subjective judgments. Large concurrent associations, including very poor performance, should therefore not be treated as independent mechanistic explanations. Specific frustration differences below use the same saved experience model and its 13,170-person covariate distribution.
+
+```{r supp_frustrations}
+x <- fp %>% mutate(Frustration=label,`Difference (pp) [95% CI]`=sprintf('%.1f [%.1f, %.1f]',difference_pp,lower_pp,upper_pp)) %>% select(Frustration,`Difference (pp) [95% CI]`)
+knitr::kable(x,caption='Standardized distrust differences for selecting versus not selecting each problem; other variables are retained at observed values. Pointwise 95% CIs include covariance between predictions.')
+```
+
+The background, task, and experience block comparisons use identical IDs (n = `r num(n('daily_experience'))`). Adding tasks gave LR `r two(lt$statistic[lt$small=='daily_common_background'])` on 4 df; adding experiences gave LR `r two(lt$statistic[lt$small=='daily_common_tasks'])` on 9 df (both p <0.001). These describe in-sample fit, without estimating causal explanation or held-out distrust prediction. Full standardized probabilities are in `tables/daily_frustration_probabilities.csv`.
+
+```{r sp6, results='asis'}
+page()
+```
+
+## Held-out scores and adoption context
+
+```{r supp_cv}
+x <- bind_rows(mutate(cth,Outcome='Threat, 3 categories'),mutate(ctr,Outcome='Accuracy trust, binary')) %>% filter(fold=='OOF pooled') %>% mutate(`Log loss`=sprintf('%.4f',log_loss),Brier=sprintf('%.4f',brier)) %>% select(Outcome,Model=model,`Log loss`,Brier)
+knitr::kable(x,caption='Pooled five-fold scores. All models within an outcome share respondents and folds; lower scores are better.')
+```
+
+Lower scores are better. Matched folds support comparisons within an outcome; the two outcome-specific baselines and Brier definitions differ. All incremental loss and Brier comparisons are in `tables/extension_cv_comparisons.csv`.
+
+```{r supp_adoption_table}
+x <- ad %>% mutate(Response=response,N=num(n),Percent=sprintf('%.1f',pct)) %>% select(Response,N,Percent)
+knitr::kable(x,caption='AI-use answers among 33,720 respondents. A further 15,471 records lacked this answer.')
+```
+
+Current use accounts for `r sprintf('%.1f%%',sum(ad$pct[ad$response %in% c('Daily','Weekly','Monthly / infrequently')]))` of observed answers. This single-year distribution describes the survey sample; it does not identify adoption speed or change over time. Attribution and source links are listed in the main report. Provenance is retained in `source_data/manifest.json` and `source_data/upstream_comparison.json`.
+
+```{r sp7, results='asis'}
+page()
+```
+
+## Observed threat distributions and the original binary model
+
+The original Yes/No threat model remains a separate supplementary analysis: among 20,028 definitive-answer respondents, highly trust versus neutral had an aOR of `r two(legacy$OR[legacy$model=='threat' & legacy$term=='trust_levelHighly trust'])` (95% CI `r two(legacy$lower[legacy$model=='threat' & legacy$term=='trust_levelHighly trust'])`-`r two(legacy$upper[legacy$model=='threat' & legacy$term=='trust_levelHighly trust'])`) and an adjusted probability difference of `r one(legacyct$difference_pp[legacyct$model=='threat' & legacyct$level=='Highly trust'])` points. The original additive trust model gave a daily-versus-low-frequency aOR of `r two(legacy$OR[legacy$model=='trust' & legacy$term=='use_frequencyDaily'])` (95% CI `r two(legacy$lower[legacy$model=='trust' & legacy$term=='use_frequencyDaily'])`-`r two(legacy$upper[legacy$model=='trust' & legacy$term=='use_frequencyDaily'])`). Their original professional-developer, age, experience and outcome-coding sensitivities remain available, with their original estimands; they do not replace analysis of the three-category outcome.
+
+```{r supp_binary_threat, fig.cap='Supplementary definitive-answer model. Panel A retains all 25,857 paired threat answers, including unsure. Panel B shows the original adjusted Yes probability among 20,028 current users answering Yes or No, adjusted for frequency, experience and developer category. Its conditional estimand differs from the primary three-category model.'}
+knitr::include_graphics(fig_file('supp01_original_threat'),rel_path=FALSE)
+```
+
+
+
+```{r sp8, results='asis'}
+page()
+```
+
+## Frequency–trust association across experience groups
+
+The overall frequency-by-experience interaction LRT was `r two(inter$statistic)` on `r inter$df` df (p `r pval(inter$p_value)`). Daily-versus-infrequent trust differences remained positive in every group, spanning `r one(min(ip$difference_pp[ip$level=='Daily']))`–`r one(max(ip$difference_pp[ip$level=='Daily']))` points. The magnitude varied modestly and without a monotonic progression across experience. This is secondary to the overall frequency association; its additional held-out log-loss improvement was less than 0.04%.
+
+```{r supp_interaction, fig.cap='Experience-specific trust associations (n = 25,852). A: standardized trust probabilities across frequency within each coding-experience group. B: daily-minus-monthly/infrequent probability differences. All combinations use the same empirical MainBranch distribution. Thin bars are pointwise 95% CIs; experience colors are muted to avoid overstating heterogeneity.'}
+knitr::include_graphics(fig_file('supp02_experience'),rel_path=FALSE)
+```
+
+```{r supp_interaction_table}
+x <- ip %>% filter(level=='Daily') %>% mutate(Experience=coding_exp_group,`Difference (pp) [95% CI]`=sprintf('%.1f [%.1f, %.1f]',difference_pp,lower_pp,upper_pp)) %>% select(Experience,`Difference (pp) [95% CI]`)
+knitr::kable(x,caption='Daily versus infrequent use within coding-experience groups; shared standardization population.')
+```

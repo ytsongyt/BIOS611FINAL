@@ -36,3 +36,12 @@ planning/analysis_extension_2026-11-27/before/
 __pycache__/
 
 planning/visual_revision_2026-11-27/before/
+
+planning/focused_report_2026-11-28/before/
+supplement.pdf
+supplement.html
+supplement.tex
+supplement.log
+supplement.knit.md
+supplement_files/
+supplement_cache/

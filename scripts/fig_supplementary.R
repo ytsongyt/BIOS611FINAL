@@ -19,22 +19,5 @@ b <- ggplot(z,aes(100*estimate,level))+
  scale_x_continuous(breaks=c(10,20,30),labels=function(x)paste0(x,'%'))+coord_cartesian(xlim=c(10,50))+
  labs(title='B  Original Yes / No model',subtitle='Conditional on a definitive answer',x='Adjusted probability of Yes',y=NULL)+theme_visual()
 observed_threat_plot <- a
-p <- (a/b)+plot_layout(heights=c(1,1))+figure_title('Observed responses and the original definitive-answer model')
+p <- (a/b)+plot_layout(heights=c(1,1))
 if(sys.nframe()==0L)save_visual_figure(p,'supp01_original_threat',height=5.7)
-levels <- c('Daily','Weekly','Monthly / infrequently','Plan to use','No plans')
-cols <- setNames(c('#29516A','#698FA2','#B8CED7','#C7B57C','#D6D9DD'),levels)
-d <- rd_ext('adoption_overall');d$response <- factor(d$response,levels=rev(levels))
-a <- ggplot(d,aes(pct,response,fill=response))+geom_col(width=.6)+
- geom_text(aes(label=sprintf('%.1f%%',pct)),hjust=-.15,size=pt_size())+
- scale_fill_manual(values=cols,guide='none')+scale_y_discrete(labels=c('No plans','Plan to use','Monthly / infrequent','Weekly','Daily'))+
- scale_x_continuous(breaks=c(0,20,40),labels=function(x)paste0(x,'%'))+coord_cartesian(xlim=c(0,55))+
- labs(title='A  Overall AI use',x='Share of valid answers',y=NULL)+theme_visual()
-d <- rd_ext('fig01_data');d$group <- factor(d$group,levels=rev(c(EXP_LEVELS,'Missing')));d$response <- factor(d$response,levels=levels)
-b <- ggplot(d,aes(pct,group,fill=response))+geom_col(position=position_stack(reverse=TRUE),width=.63,colour='white',linewidth=.25)+
- scale_fill_manual(values=cols,labels=c('Daily','Weekly','Monthly / infrequent','Plan to use','No plans'))+
- scale_y_discrete(labels=c('Experience missing','20+ years','10-19 years','5-9 years','0-4 years'))+
- scale_x_continuous(breaks=seq(0,100,25),labels=function(x)paste0(x,'%'),expand=expansion(mult=0))+
- coord_cartesian(xlim=c(0,100))+guides(fill=guide_legend(nrow=2,byrow=TRUE))+
- labs(title='B  AI use by coding experience',x='Share within experience group',y=NULL)+theme_visual()
-p <- (a/b)+plot_layout(heights=c(.9,1.1))+figure_title('Adoption context among respondents answering the AI-use question')
-if(sys.nframe()==0L)save_visual_figure(p,'supp02_adoption',height=5.2)

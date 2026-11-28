@@ -71,3 +71,15 @@ Plan: PROJECT_PLAN.md. All work stays in this project directory.
 - Eleven existing test files pass; actual-geometry checks preserve all saved interval endpoints and correct stacked-label positioning. Six HTML images match their PNGs. A missing vector output recovered with14unrelated figure mtimes unchanged; immediate make-q all returned0.
 - All56saved statistical/model/data artifacts remain byte-identical. No project model or CV producer was scheduled or rerun. The earlier26-command analysis acceptance remains historical; no repeat is claimed for this presentation-only revision.
 - Detailed design, immutable before hashes and current validation are in planning/visual_revision_2026-11-27/. Prior report/assets and historical prototypes are preserved. Native PDF drawing avoids font-size loss from raster downscaling. Docker now declares the landscape TeX dependency.
+
+## November 28: focused report and separate supplement
+
+Reorganized the report around engagement, trust, perceived job threat and
+predictive information. The final main PDF is six portrait pages; a separate
+eight-page supplement retains coding details, full estimates, original analyses,
+and model comparisons. Figure 2 now presents tasks and frustrations on a shared
+probability-difference scale. The four frustration contrasts were derived from
+the saved fit, without refitting any project model. All 56 prior analytical
+artifacts remain byte-identical. Docker builds, 11 behavioural test files,
+statistical/geometry checks, final incremental check, and all-page visual review
+passed. See planning/focused_report_2026-11-28/VALIDATION.md for evidence.
