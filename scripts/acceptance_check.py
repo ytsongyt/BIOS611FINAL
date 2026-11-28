@@ -6,6 +6,8 @@ LOG=ROOT/'logs'
 LOG.mkdir(exist_ok=True)
 CLONE=ROOT/'_repro_check'
 results=[]
+BRANCH=subprocess.check_output(['git','branch','--show-current'],cwd=ROOT,text=True).strip()
+HEAD=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
 
 def command(args,label,cwd=ROOT):
     start=time.monotonic()
@@ -25,40 +27,43 @@ else:
     remote=subprocess.check_output(['git','-C',str(CLONE),'remote','get-url','origin'],text=True).strip()
     if Path(remote).resolve()!=ROOT: raise RuntimeError('Unexpected existing clone origin')
     command(['git','fetch','origin'],'accept_fetch',CLONE)
-    command(['git','merge','--ff-only','origin/analysis/ai-trust'],'accept_update',CLONE)
+    command(['git','merge','--ff-only','origin/'+BRANCH],'accept_update',CLONE)
 
 docker(['make','clean'],'accept_clean')
 docker(['make','test'],'accept_fresh_tests')
 docker(['make','-j2','all'],'accept_fresh_all')
 docker(['make','-q','all'],'accept_fresh_incremental')
 
-fig3=CLONE/'figures/fig03_use_trust.png';before=fig3.stat().st_mtime_ns
-docker(['rm','tables/sensitivity_coefficients.csv'],'accept_remove_model_sibling')
-docker(['make','-j2','report.pdf'],'accept_missing_model_sibling')
-docker(['make','-q','report.pdf'],'accept_missing_sibling_incremental')
-if fig3.stat().st_mtime_ns!=before: raise RuntimeError('Unchanged figure unexpectedly rebuilt after sibling-only recovery')
+# Missing siblings must be recreated without rewriting byte-identical siblings.
+fig2=CLONE/'figures/fig02_paired_daily.png'
+fig2before=fig2.stat().st_mtime_ns
+for filename,label in [
+    ('tables/sensitivity_coefficients.csv','legacy_model'),
+    ('tables/threat_multinomial_contrasts.csv','extension_model'),
+    ('tables/folds_threat_multinomial.csv','extension_cv')]:
+    docker(['rm',filename],'accept_remove_'+label+'_sibling')
+    docker(['make','-j2','all'],'accept_missing_'+label+'_sibling')
+    docker(['make','-q','all'],'accept_'+label+'_recovery_incremental')
+    if fig2.stat().st_mtime_ns!=fig2before:
+        raise RuntimeError('Unchanged figure rebuilt during '+label+' sibling recovery')
 
 docker(['rm','logs/session_info.txt'],'accept_remove_runtime_record')
 docker(['make','check'],'accept_missing_runtime_record')
 docker(['make','-q','check'],'accept_runtime_incremental')
 if not (CLONE/'logs/session_info.txt').is_file(): raise RuntimeError('Runtime record not restored')
 
-fig2=CLONE/'figures/fig02_sentiment_trust.png';before=fig2.stat().st_mtime_ns
-docker(['rm','figures/fig01_ai_use.png'],'accept_remove_figure')
-docker(['make','report.pdf'],'accept_missing_figure')
-if fig2.stat().st_mtime_ns!=before: raise RuntimeError('Unrelated figure rebuilt')
+docker(['rm','figures/fig03_threat_multinomial.png'],'accept_remove_extension_figure')
+docker(['make','-j2','all'],'accept_missing_extension_figure')
+docker(['make','-q','all'],'accept_figure_recovery_incremental')
+if fig2.stat().st_mtime_ns!=fig2before: raise RuntimeError('Unrelated figure rebuilt')
 
-docker(['touch','config/analysis.R'],'accept_touch_config')
-docker(['make','-j2','all'],'accept_changed_config')
-docker(['make','-q','all'],'accept_changed_config_incremental')
-
-fig2before=fig2.stat().st_mtime_ns
-docker(['touch','scripts/fig01.R'],'accept_touch_one_figure')
+docker(['touch','scripts/fig_extension03.R'],'accept_touch_one_figure')
 docker(['make','-j2','all'],'accept_changed_one_figure')
 docker(['make','-q','all'],'accept_final_incremental')
-if fig2.stat().st_mtime_ns!=fig2before: raise RuntimeError('Unrelated figure rebuilt after one figure-script change')
+if fig2.stat().st_mtime_ns!=fig2before:
+    raise RuntimeError('Unrelated figure rebuilt after one figure-script change')
 
 for name in ['report.pdf','report.html','RESULTS_SUMMARY_ZH.md']:
     if not (CLONE/name).is_file(): raise RuntimeError('Missing final output '+name)
-(LOG/'build_acceptance.json').write_text(json.dumps({'clone':str(CLONE),'checks':results,'status':'PASS'},indent=2))
+(LOG/'build_acceptance.json').write_text(json.dumps({'clone':str(CLONE),'branch':BRANCH,'source_commit':HEAD,'checks':results,'status':'PASS'},indent=2))
 print('PASS: fresh clone, standalone tests, parallel reports, incremental and recovery checks',flush=True)
