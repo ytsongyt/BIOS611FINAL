@@ -1,5 +1,7 @@
 # AI use, accuracy trust and perceived job threat
 
+Repository: [ytsongyt/BIOS611FINAL](https://github.com/ytsongyt/BIOS611FINAL).
+
 A BIOS 611 project analysing the 2025 Stack Overflow Developer Survey. Four
 main figures connect frequency and accuracy trust, paired favorability/trust responses,
 daily-user task associations, three-category career threat and model comparison. All results are descriptive or
@@ -98,8 +100,8 @@ All nested comparisons use identical respondents, and CV models for each outcome
 ## Verification from a fresh clone
 
 ```bash
-git clone --no-local /path/to/this/repository /path/to/fresh-clone
-cd /path/to/fresh-clone
+git clone https://github.com/ytsongyt/BIOS611FINAL.git
+cd BIOS611FINAL
 docker run --rm --platform linux/amd64 -v "$PWD":/project -w /project bios611-ai-survey make -j2 all
 docker run --rm --platform linux/amd64 -v "$PWD":/project -w /project bios611-ai-survey make -q all
 ```
@@ -107,7 +109,7 @@ docker run --rm --platform linux/amd64 -v "$PWD":/project -w /project bios611-ai
 The final command should exit 0 when nothing needs rebuilding. Changing one figure
 script should rebuild that graphic and the reports; deleting a generated table
 should recreate its producing stage. `EXECUTION_LOG.md` records actual acceptance
-and any deviations from the original plan. No remote repository has been published.
+and any deviations from the original plan.
 
 The original review is retained in `planning/FINAL_REVIEW.md`; the November 27 extension is documented in `planning/analysis_extension_2026-11-27/`, with final verification in `VALIDATION.md`. The base/R package versions are locked; TeX packages are installed from the live TeX Live 2026 repository, so a future PDF need not be byte-identical.
 
