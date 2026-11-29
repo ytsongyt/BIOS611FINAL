@@ -7,7 +7,6 @@ COHORT_OUTPUTS := derived_data/cohorts.rds tables/cohort_flow.csv tables/variabl
 SUMMARY_OUTPUTS := tables/fig01_data.csv tables/adoption_overall.csv tables/fig02_data.csv tables/fig03_data.csv tables/fig04_data.csv tables/fig02_all_data.csv tables/fig04_all_data.csv tables/joint_response_patterns.csv tables/attitude_trust_marginals.csv
 MODEL_OUTPUTS := models/trust_glm.rds models/threat_glm.rds tables/model_coefficients.csv tables/adjusted_probabilities.csv tables/adjusted_contrasts.csv tables/model_diagnostics.csv tables/model_sample_descriptives.csv tables/model_support_counts.csv tables/sensitivity_probabilities.csv tables/sensitivity_contrasts.csv tables/sensitivity_diagnostics.csv tables/sensitivity_coefficients.csv
 CV_OUTPUTS := derived_data/oof_predictions.csv tables/cv_metrics.csv
-LEGACY_FIGURES := figures/fig01_ai_use.png figures/fig02_sentiment_trust.png figures/fig03_use_trust.png figures/fig04_trust_threat.png
 FIGURES := figures/fig01_frequency_experience.png figures/fig01_frequency_experience.pdf figures/fig02_paired_daily.png figures/fig02_paired_daily.pdf figures/fig03_threat_multinomial.png figures/fig03_threat_multinomial.pdf figures/fig04_model_comparison.png figures/fig04_model_comparison.pdf
 SUPPLEMENT_FIGURES := figures/supp01_original_threat.png figures/supp01_original_threat.pdf figures/supp02_experience.png figures/supp02_experience.pdf
 FLOW_FIGURES := figures/sample_flow.png figures/sample_flow.pdf
@@ -17,10 +16,10 @@ EXT_MODEL_OUTPUTS := models/extension_models.rds tables/threat_multinomial_proba
 EXT_CV_OUTPUTS := derived_data/oof_threat_multinomial.csv tables/cv_threat_multinomial.csv tables/folds_threat_multinomial.csv derived_data/oof_trust_comparison.csv tables/cv_trust_comparison.csv tables/folds_trust_comparison.csv tables/extension_cv_comparisons.csv
 DATA_FILES := archive/survey_results_public.csv archive/survey_results_schema.csv archive/2025_Developer_Survey_Tool.pdf
 CHECK_OUTPUTS := logs/check_artifacts.json logs/session_info.txt logs/check_extension.json
-TEST_FILES := $(wildcard tests/test_*.R) $(wildcard tests/test_*.py) tests/run_all.R scripts/acceptance_utils.py
+TEST_FILES := $(wildcard tests/test_*.R) $(wildcard tests/test_*.py) tests/run_all.R
 
 .PHONY: all clean check test data-check figures models extensions
-all: report.pdf report.html supplement.pdf supplement.html RESULTS_SUMMARY_ZH.md
+all: report.pdf report.html supplement.pdf supplement.html
 
 data-check: logs/data_validation.json
 
@@ -46,15 +45,6 @@ $(MODEL_OUTPUTS): derived_data/cohorts.rds scripts/fit_models.R scripts/model_ut
 $(CV_OUTPUTS): derived_data/cohorts.rds scripts/cross_validate.R scripts/model_utils.R config/analysis.R scripts/run_stage.sh
 	@STAGE_OUTPUTS="$(CV_OUTPUTS)" bash scripts/run_stage.sh cv "$@" scripts/cross_validate.R $^
 
-figures/fig01_ai_use.png: tables/fig01_data.csv tables/adoption_overall.csv scripts/fig01.R scripts/plot_utils.R config/analysis.R
-	@$(RSCRIPT) --vanilla scripts/fig01.R
-figures/fig02_sentiment_trust.png: tables/fig02_data.csv tables/joint_response_patterns.csv scripts/fig02.R scripts/plot_utils.R config/analysis.R
-	@$(RSCRIPT) --vanilla scripts/fig02.R
-figures/fig03_use_trust.png: tables/fig03_data.csv tables/adjusted_probabilities.csv tables/adjusted_contrasts.csv tables/joint_response_patterns.csv scripts/fig03.R scripts/plot_utils.R config/analysis.R
-	@$(RSCRIPT) --vanilla scripts/fig03.R
-figures/fig04_trust_threat.png: tables/fig04_data.csv tables/adjusted_probabilities.csv tables/adjusted_contrasts.csv scripts/fig04.R scripts/plot_utils.R config/analysis.R
-	@$(RSCRIPT) --vanilla scripts/fig04.R
-
 $(EXT_DATA_OUTPUTS): derived_data/cohorts.rds archive/survey_results_public.csv config/extension.R scripts/extension_data_utils.R scripts/prepare_extension.R scripts/data_utils.R scripts/run_stage.sh
 	@STAGE_OUTPUTS="$(EXT_DATA_OUTPUTS)" bash scripts/run_stage.sh extension-data "$@" scripts/prepare_extension.R $^
 
@@ -70,7 +60,7 @@ $(PRESENTATION_OUTPUTS): models/extension_models.rds derived_data/extension_coho
 figures/fig01_frequency_experience.png figures/fig01_frequency_experience.pdf: tables/fig03_data.csv tables/joint_response_patterns.csv tables/adjusted_probabilities.csv scripts/fig_extension01.R scripts/extension_plot_utils.R scripts/plot_utils.R config/extension.R scripts/run_stage.sh
 	@STAGE_OUTPUTS="figures/fig01_frequency_experience.png figures/fig01_frequency_experience.pdf" bash scripts/run_stage.sh visual-fig01 "$@" scripts/fig_extension01.R $^
 
-figures/fig02_paired_daily.png figures/fig02_paired_daily.pdf: tables/fig02_data.csv tables/joint_response_patterns.csv $(PRESENTATION_OUTPUTS) tables/daily_task_contrasts.csv scripts/fig02.R scripts/fig_extension02.R scripts/extension_plot_utils.R scripts/plot_utils.R config/extension.R scripts/run_stage.sh
+figures/fig02_paired_daily.png figures/fig02_paired_daily.pdf: tables/fig02_data.csv tables/joint_response_patterns.csv $(PRESENTATION_OUTPUTS) tables/daily_task_contrasts.csv scripts/paired_flow_data.R scripts/fig_extension02.R scripts/extension_plot_utils.R scripts/plot_utils.R config/extension.R scripts/run_stage.sh
 	@STAGE_OUTPUTS="figures/fig02_paired_daily.png figures/fig02_paired_daily.pdf" bash scripts/run_stage.sh visual-fig02 "$@" scripts/fig_extension02.R $^
 
 figures/fig03_threat_multinomial.png figures/fig03_threat_multinomial.pdf: tables/threat_multinomial_probabilities.csv tables/threat_multinomial_contrasts.csv scripts/fig_extension03.R scripts/extension_plot_utils.R scripts/plot_utils.R config/extension.R scripts/run_stage.sh
@@ -90,7 +80,7 @@ $(FLOW_FIGURES): tables/cohort_flow.csv scripts/fig_sample_flow.R scripts/extens
 
 models: $(MODEL_OUTPUTS) $(EXT_MODEL_OUTPUTS)
 extensions: $(EXT_DATA_OUTPUTS) $(EXT_MODEL_OUTPUTS) $(EXT_CV_OUTPUTS)
-figures: $(FIGURES) $(SUPPLEMENT_FIGURES) $(FLOW_FIGURES) $(LEGACY_FIGURES)
+figures: $(FIGURES) $(SUPPLEMENT_FIGURES) $(FLOW_FIGURES)
 test:
 	@$(RSCRIPT) --vanilla tests/run_all.R
 
@@ -112,8 +102,5 @@ supplement.pdf: supplement.Rmd $(REPORT_INPUTS)
 supplement.html: supplement.Rmd $(REPORT_INPUTS)
 	@$(RSCRIPT) --vanilla scripts/render_report.R html supplement
 
-RESULTS_SUMMARY_ZH.md: scripts/write_extension_summary.R scripts/summary_utils.R $(PRESENTATION_OUTPUTS) $(EXT_DATA_OUTPUTS) $(EXT_MODEL_OUTPUTS) $(EXT_CV_OUTPUTS)
-	@$(RSCRIPT) --vanilla scripts/write_extension_summary.R
-
 clean:
-	rm -rf derived_data tables models figures logs report.pdf report.html report_files report_cache report.tex report.log report.knit.md supplement.pdf supplement.html supplement.tex supplement.log supplement.knit.md supplement_files supplement_cache RESULTS_SUMMARY_ZH.md
+	rm -rf derived_data tables models figures logs report.pdf report.html report_files report_cache report.tex report.log report.knit.md supplement.pdf supplement.html supplement.tex supplement.log supplement.knit.md supplement_files supplement_cache

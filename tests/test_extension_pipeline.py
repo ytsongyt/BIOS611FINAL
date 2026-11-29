@@ -1,6 +1,6 @@
-"""Exercise the real Make dependency graph and fresh-checkout allocation."""
+"""Check report dependencies and recovery of generated analysis outputs."""
 from pathlib import Path
-import os,re,subprocess,tempfile,sys
+import os,re,subprocess,tempfile
 ROOT=Path(__file__).resolve().parents[1]
 
 def check_make_recovery():
@@ -18,22 +18,10 @@ def check_make_recovery():
         assert 'scripts/cross_validate_extension.R' not in output,output
     print('PASS: descriptive sibling recovery does not refit models or CV')
 
-def check_fresh_clone_allocation():
-    sys.path.insert(0,str(ROOT/'scripts'))
-    from acceptance_utils import new_acceptance_clone
-    with tempfile.TemporaryDirectory() as folder:
-        root=Path(folder);a=new_acceptance_clone(root,'a'*40)
-        (a/'modified_source.R').write_text('preserve this')
-        b=new_acceptance_clone(root,'a'*40)
-        assert a!=b and list(b.iterdir())==[]
-        assert (a/'modified_source.R').read_text()=='preserve this'
-    print('PASS: repeated acceptance allocates separate empty checkouts')
-
 def check_report_supplement():
     assert "fig_file('supp01_original_threat')" in (ROOT/'supplement.Rmd').read_text()
     print('PASS: supplementary binary threat graphic is included')
 
 if __name__=='__main__':
-    if len(sys.argv)>1 and sys.argv[1]=='fresh':check_fresh_clone_allocation()
-    elif len(sys.argv)>1 and sys.argv[1]=='make':check_make_recovery()
-    else:check_make_recovery();check_fresh_clone_allocation();check_report_supplement()
+    check_make_recovery()
+    check_report_supplement()

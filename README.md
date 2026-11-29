@@ -1,118 +1,123 @@
-# AI use, accuracy trust and perceived job threat
+# AI Engagement, Accuracy Trust, and Perceived Job Threat
 
 Repository: [ytsongyt/BIOS611FINAL](https://github.com/ytsongyt/BIOS611FINAL).
 
-A BIOS 611 project analysing the 2025 Stack Overflow Developer Survey. Four
-main figures connect frequency and accuracy trust, paired favorability/trust responses,
-daily-user task associations, three-category career threat and model comparison. All results are descriptive or
-associational within an opt-in survey. No causal or population-representative
-claims are made.
+A BIOS 611 project analysing the 2025 Stack Overflow Developer Survey. Four main
+figures examine AI-use frequency and accuracy trust, paired attitudes and
+reported daily-user experiences, three-category career threat, and predictive
+model comparisons. Results describe associations within a voluntary survey;
+they do not identify causal effects or represent all developers.
 
 ## Data
 
-The Git repository includes `archive.zip` (about 17 MiB). No Kaggle account is
-needed to rebuild. `make data-check` verifies SHA-256, extracts missing source
-files under `archive/`, and checks respondent identity and dimensions. Existing
-source files are not silently overwritten. The extracted 134 MiB CSV is ignored.
+The repository includes `archive.zip` (about 17 MiB). No Kaggle account or live
+data download is required to rebuild the reports. `make data-check` verifies
+SHA-256, extracts missing files under `archive/`, and checks respondent identity
+and dimensions. Existing source files are not silently overwritten.
 
-Original source: [Kaggle download](https://www.kaggle.com/datasets/aliaslam25/stack-overflow-developer-survey-2025).
-The CSV's SHA-256 is identical to the object in the
-[official 2025 archive](https://github.com/StackExchange/Survey/tree/main/packages/archive/2025).
-The raw file has 49,191 records, while the official methodology page reports
-49,009 analysed responses; the cause of the displayed-count difference remains
-unestablished. This project does not drop arbitrary records to match it.
-See `source_data/manifest.json`, `upstream_comparison.json` and `source_data/README.md`.
-Attribution: Stack Overflow Developer Survey 2025, supplied via Kaggle.
+The supplied data came from [Kaggle](https://www.kaggle.com/datasets/aliaslam25/stack-overflow-developer-survey-2025).
+The CSV's SHA-256 matches the object in the
+[official 2025 survey archive](https://github.com/StackExchange/Survey/tree/main/packages/archive/2025).
+The raw file contains 49,191 records and 172 variables; the official methodology
+page reports 49,009 analysed responses. The cause of this difference remains
+unestablished, and no records are removed merely to match the published count.
+See `source_data/manifest.json`, `source_data/upstream_comparison.json`, and
+`source_data/README.md` for provenance, checksums, and attribution.
 
-## Build and run with Docker
+## Build the reports with Docker
 
-Docker must be running. From the repository directory:
-
-```bash
-docker build --platform linux/amd64 -t bios611-ai-survey .
-docker run --rm --platform linux/amd64 -v "$PWD":/project -w /project bios611-ai-survey make -j2 all
-```
-
-This produces `report.pdf` / `report.html` and a separate `supplement.pdf` / `supplement.html`, four main figures, an unnumbered sample flow, and two supplementary figures,
-CSV tables, fitted models and checks. The base image is pinned by digest;
-`renv.lock` freezes the R 4.6.1 dependency environment. The image is AMD64 and
-runs through Docker's emulation on ARM Macs. Image construction retrieves packages;
-analysis/report rebuilding uses the tracked archive and needs no live data download.
-The image includes Pandoc and LaTeX. This is a command-line build, not an RStudio server.
-
-For a clean rebuild:
-
-```bash
-docker run --rm --platform linux/amd64 -v "$PWD":/project -w /project bios611-ai-survey make clean
-docker run --rm --platform linux/amd64 -v "$PWD":/project -w /project bios611-ai-survey make -j2 all
-```
-
-`clean` removes only generated artifacts and logs. It preserves code, the source
-ZIP, extracted source data, provenance and planning materials.
-
-## Report and outputs
-
-- `report.Rmd`: English report source in Background, Methods, Results and Discussion format; reads completed analysis artifacts.
-- `report.pdf` / `report.html`: focused English main report with four figures, all portrait.
-- `supplement.Rmd` / `supplement.pdf` / `supplement.html`: separate technical methods, complete estimates, model comparisons and supplementary figures.
-- `figures/fig01_frequency_experience.png` / `.pdf`: five-level trust distributions and overall standardized trust probabilities. Experience-specific estimates appear in `supp02_experience`.
-- `figures/fig02_paired_daily.png`: paired-response flow plus task/frustration probability differences among daily users, arranged vertically on a portrait page. Ribbons encode counts, not temporal changes.
-- `figures/fig03_threat_multinomial.png`: adjusted No, unsure and Yes probabilities and three shared-scale contrast facets against neutral trust.
-- `figures/fig04_model_comparison.png`: matched out-of-fold log-loss lollipops with direct pooled labels and five fold-specific points; Brier remains in the supplementary table.
-- Original `fig01_ai_use.png` through `fig04_trust_threat.png`: preserved legacy/supplementary graphics.
-- `tables/`: eligibility, task/experience coding checks, OR/RRR coefficients, standardized probabilities and contrasts, nested tests, diagnostics and matched CV scores.
-- `models/extension_models.rds`: multinomial, daily-user and interaction model objects; original binary models remain available.
-- `derived_data/oof_threat_multinomial.csv`, `oof_trust_comparison.csv`: one out-of-fold record per respondent/model.
-- `logs/check_artifacts.json`, `check_extension.json`, `session_info.txt`: analytical checks and actual runtime.
-- `RESULTS_SUMMARY_ZH.md`: generated Chinese reading guide.
-
-## Developer workflow
-
-The whole project is organised as a Makefile. `config/analysis.R` and `config/extension.R` fix categories,
-reference groups, formulas, feature definitions and seeds. `nnet` supplies multinomial regression. Short scripts separate source verification,
-cleaning, cohort creation, summaries, model fitting, CV and each figure. Report
-rendering does not refit models. Shared multi-output stages use a directory lock
-and re-check timestamps after acquiring it. Content-identical sibling outputs keep their timestamps during recovery; real input changes invalidate the stage once. Portable Make 3.81 and GNU Make can
-both rebuild missing outputs under `make -j2` without concurrent writers.
-
-```bash
-make data-check        # immutable source verification / missing extraction
-make models            # original and extension association models
-make extensions        # extension features, models and matched five-fold CV
-make figures           # four main and preserved legacy graphics
-make test              # focused behavioural tests
-make check             # tests + integrated artifact checks
-make report.pdf        # all needed upstream artifacts + PDF
-make report.html       # same artifacts + self-contained HTML
-make supplement.pdf    # separate supplementary methods/results
-make supplement.html   # self-contained supplementary HTML
-```
-
-Local execution requires the R packages in `renv.lock`, Pandoc and XeLaTeX. The
-canonical acceptance environment is Docker. `scripts/render_report.R` also detects
-the bundled Pandoc in a standard macOS RStudio installation; no host-only path is
-used inside the container. Ordinary host libraries may produce version differences.
-
-The main threat model retains No, unsure and Yes answers among 25,590 complete-case current users. A separate daily-user analysis characterizes explicit distrust using fixed background and four task-use variables; reported difficulty/frustrations form a secondary block with additional eligibility checks. The original Yes/No model remains supplementary. Interactions and subgroup extensions were proposed after the original results and are labelled exploratory. Probability differences and conditional ORs/RRRs describe associations, not causal effects. Large cross-sectional experience associations can also reflect conceptual overlap with accuracy trust.
-
-All nested comparisons use identical respondents, and CV models for each outcome share five held-out folds. Baseline probabilities use training respondents only. Multiclass Brier scores sum squared errors over three categories; binary Brier scores use the positive class only. Their absolute values should not be compared across outcomes.
-
-## Verification from a fresh clone
+Start Docker, then run:
 
 ```bash
 git clone https://github.com/ytsongyt/BIOS611FINAL.git
 cd BIOS611FINAL
+docker build --platform linux/amd64 -t bios611-ai-survey .
 docker run --rm --platform linux/amd64 -v "$PWD":/project -w /project bios611-ai-survey make -j2 all
+```
+
+This builds `report.pdf`, `report.html`, `supplement.pdf`, and `supplement.html`,
+together with their data, models, tables, figures, and analytical checks. The
+volume mount saves outputs in the repository directory. The Docker image
+includes the source archive, Pandoc, LaTeX, and the R dependencies; its default
+command is `make report.pdf`. AMD64 runs through Docker emulation on ARM Macs.
+Image construction requires network access to retrieve software dependencies;
+analysis and report generation use the included data archive.
+
+To build only the main PDF, replace `make -j2 all` with `make report.pdf`.
+For a clean rebuild, run `make clean` inside the same container before building.
+`clean` preserves code, the source ZIP, extracted source data, and provenance.
+
+## Reports and analytical outputs
+
+- `report.Rmd`: main English report with Background, Methods, Results, Discussion,
+  references, four numbered analytical figures, and an unnumbered sample flow.
+- `supplement.Rmd`: supplementary data definitions, missingness, specifications,
+  estimates, model comparisons, sensitivity analyses, and two supplementary figures.
+- `figures/fig01_frequency_experience`: observed and standardized accuracy trust
+  by AI-use frequency.
+- `figures/fig02_paired_daily`: paired attitudes and task/frustration probability
+  differences among daily users.
+- `figures/fig03_threat_multinomial`: standardized No, Unsure, and Yes job-threat
+  probabilities and contrasts against neutral accuracy trust.
+- `figures/fig04_model_comparison`: matched-fold held-out log-loss comparisons.
+- `derived_data/`, `tables/`, and `models/`: analysis populations, fitted models,
+  complete estimates, diagnostics, sensitivity results, and out-of-fold predictions.
+- `logs/`: source validation, integrated analytical checks, figure geometry checks,
+  and the actual R runtime record.
+
+Figures are generated as vector PDFs for the PDF reports and PNGs for HTML.
+Generated outputs are ignored by Git and rebuilt from the included source data.
+
+## Analysis and developer workflow
+
+The whole project is organised as a Makefile. Short scripts separate source
+verification, cleaning, population definitions, summaries, model fitting,
+cross-validation, figure generation, and report rendering.
+`config/analysis.R` and `config/extension.R` fix categories, reference groups,
+formulas, feature definitions, and seeds. `tests/` checks the analysis and build
+dependencies. Report rendering reads completed artifacts without refitting models.
+Shared multi-output stages use directory locks and preserve timestamps for
+content-identical outputs during missing-file recovery.
+
+```bash
+make data-check        # verify source data and extract missing entries
+make models            # fit the binary and multinomial association models
+make extensions        # additional populations, models, and matched five-fold CV
+make figures           # main and supplementary report figures
+make test              # behavioural analysis and dependency tests
+make check             # tests and integrated analytical checks
+make report.pdf        # build required artifacts and render the main PDF
+make report.html       # render the main HTML
+make supplement.pdf    # render the supplementary PDF
+make supplement.html   # render the supplementary HTML
+```
+
+Local execution requires the R packages in `renv.lock`, Pandoc, and XeLaTeX.
+Docker is the canonical build environment. The base image is pinned by digest,
+and `renv.lock` fixes the R 4.6.1 dependency environment. TeX packages are installed
+from the live TeX Live 2026 repository, so future PDFs need not be byte-identical.
+`scripts/render_report.R` can also detect Pandoc in a standard macOS RStudio
+installation for local builds.
+
+The main threat model retains No, Unsure, and Yes among 25,590 complete-case
+current users. The binary trust model uses 25,852 respondents. Daily-user and
+interaction analyses are exploratory. Standardized probability differences and
+conditional odds/category-relative ratios describe concurrent associations.
+Nested comparisons use identical respondents. Models within each prediction
+outcome share five held-out folds, with prevalence baselines estimated using
+training respondents only. Multiclass and binary Brier scores use different
+scales and should not be compared across outcomes.
+
+## Verify a clean build
+
+From a new clone, build the Docker image and run the commands above. After
+`make -j2 all`, run:
+
+```bash
 docker run --rm --platform linux/amd64 -v "$PWD":/project -w /project bios611-ai-survey make -q all
 ```
 
-The final command should exit 0 when nothing needs rebuilding. Changing one figure
-script should rebuild that graphic and the reports; deleting a generated table
-should recreate its producing stage. `EXECUTION_LOG.md` records actual acceptance
-and any deviations from the original plan.
-
-The original review is retained in `planning/FINAL_REVIEW.md`; the November 27 extension is documented in `planning/analysis_extension_2026-11-27/`, with final verification in `VALIDATION.md`. The base/R package versions are locked; TeX packages are installed from the live TeX Live 2026 repository, so a future PDF need not be byte-identical.
-
-The November 27 visual revision uses native-width Helvetica vector PDFs in the PDF report, PNGs in HTML, and at least 9 pt actual figure text. Supplementary figures follow the same style. Complete AIC and both nested LRT tables appear in the supplement. See `planning/visual_revision_2026-11-27/VALIDATION.md`. No statistical model was added or refitted for this revision.
-
-The November 28 editorial revision focuses the main question on whether frequent use implies trust and reassurance about work. No models or held-out predictions were refitted. `scripts/prepare_presentation.R` derives four frustration probability contrasts from the saved experience fit and checks their means and standard errors independently. Main figures use portrait layouts and a shared probability-difference scale for tasks/frustrations; complex-task ratings and experience interactions are in the separate supplement. See `planning/focused_report_2026-11-28/VALIDATION.md`.
+Exit status 0 means no output needs rebuilding. Editing a figure script rebuilds
+its graphic and dependent reports. Deleting a generated table recreates its
+producing stage. `make check` verifies source integrity, eligibility, estimates,
+uncertainty calculations, out-of-fold coverage, and model-comparison arithmetic.

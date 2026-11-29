@@ -1,5 +1,5 @@
 source('scripts/extension_plot_utils.R')
-e <- new.env(parent=globalenv());sys.source('scripts/fig02.R',envir=e)
+e <- new.env(parent=globalenv());sys.source('scripts/paired_flow_data.R',envir=e)
 r <- e$ribbons;r$fill[r$fill==e$rust] <- WINE;r$fill[r$fill==e$teal] <- TEAL;r$fill[r$fill==e$neutral] <- '#D8D9DD'
 ln <- e$ln;rn <- e$rn
 ln$display <- paste0(ln$label,'  ',sprintf('%.1f%%',100*ln$height));rn$display <- paste0(rn$label,'\n',sprintf('%.1f%%',100*rn$height))

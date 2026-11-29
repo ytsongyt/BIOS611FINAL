@@ -1,8 +1,8 @@
 source('scripts/plot_utils.R')
 library(dplyr)
 
-# Adopted paired-flow design. All heights encode observed counts from the same
-# paired cohort; the diagram has no temporal or causal interpretation.
+# Prepare paired-response counts and ribbon coordinates for main Figure 2.
+# Heights encode observed counts; the diagram has no temporal interpretation.
 d <- read_table('fig02_data.csv')
 pat <- read_table('joint_response_patterns.csv')
 fav <- pat[pat$pattern_id=='favorable_distrust',]
@@ -53,23 +53,3 @@ ribbons <- bind_rows(lapply(seq_len(nrow(links)),function(i) {
 }))
 # Draw the highlighted pairing last so crossings do not obscure it.
 ribbons$id <- factor(ribbons$id,levels=links$id[order(links$highlight)])
-p <- ggplot()+
-  geom_ribbon(data=ribbons,aes(x=x,ymin=ymin,ymax=ymax,group=id,fill=fill,alpha=alpha),colour=NA)+
-  geom_rect(data=ln,aes(xmin=.025,xmax=.055,ymin=ymin,ymax=ymax),fill='#BAC5CB',colour='white',linewidth=.5)+
-  geom_rect(data=rn,aes(xmin=.945,xmax=.975,ymin=ymin,ymax=ymax,fill=label),colour='white',linewidth=.5)+
-  geom_text(data=ln,aes(x=-.015,y=ymid,label=lab),hjust=1,size=4.1,colour=ink,lineheight=1.13)+
-  geom_text(data=rn,aes(x=1.015,y=ymid,label=lab),hjust=0,size=4.1,colour=ink,lineheight=1.13)+
-  annotate('text',x=.04,y=1.23,label='Attitude toward AI use',hjust=0,fontface='bold',size=4.2,colour=ink)+
-  annotate('text',x=.96,y=1.23,label='Trust in output accuracy',hjust=1,fontface='bold',size=4.2,colour=ink)+
-  scale_fill_manual(values=c(three_cols,setNames(c(rust,teal,neutral),c(rust,teal,neutral))),guide='none')+
-  scale_alpha_identity()+coord_cartesian(xlim=c(-.30,1.31),ylim=c(-.07,1.28),clip='off')+
-  labs(title='One quarter of favorable users distrusted AI accuracy',
-    subtitle=sprintf('Paired responses from %s current AI users; ribbon width represents respondent count',number(N)),
-    caption=sprintf('Highlighted pairing: %s / %s favorable users = %.1f%% explicit distrust (95%% Wilson CI %.1f-%.1f%%).\nTrust and distrust each combine two intensity levels; neutral is separate. Ribbons show paired answers, not changes over time.',
-      number(fav$numerator),number(fav$denominator),100*fav$estimate,100*fav$lower,100*fav$upper))+
-  theme_project()+theme(axis.title=element_blank(),axis.text=element_blank(),axis.ticks=element_blank(),
-    panel.grid=element_blank(),plot.title=element_text(size=16,face='bold',colour=ink),
-    plot.subtitle=element_text(size=10.5,colour=muted),
-    plot.caption=element_text(size=9.3,colour=muted,hjust=0),
-    plot.margin=margin(14,20,14,20))
-if(sys.nframe()==0L) save_figure(p,'fig02_sentiment_trust',width=12.6,height=8.4)
