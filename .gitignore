@@ -8,14 +8,12 @@ tables/
 models/
 figures/
 logs/
-report.pdf
 report.html
 report.tex
 report.log
 report.knit.md
 report_files/
 report_cache/
-supplement.pdf
 supplement.html
 supplement.tex
 supplement.log

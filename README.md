@@ -2,6 +2,8 @@
 
 Repository: [ytsongyt/BIOS611FINAL](https://github.com/ytsongyt/BIOS611FINAL).
 
+Reports: [Main report (PDF)](report.pdf) | [Supplementary methods and results (PDF)](supplement.pdf).
+
 A BIOS 611 project analysing the 2025 Stack Overflow Developer Survey. Four main
 figures examine AI-use frequency and accuracy trust, paired attitudes and
 reported daily-user experiences, three-category career threat, and predictive
@@ -66,7 +68,9 @@ For a clean rebuild, run `make clean` inside the same container before building.
   and the actual R runtime record.
 
 Figures are generated as vector PDFs for the PDF reports and PNGs for HTML.
-Generated outputs are ignored by Git and rebuilt from the included source data.
+The main and supplementary PDFs are included in Git for convenient reading.
+Other generated outputs are ignored by Git. All reports and analytical artifacts
+can be rebuilt from the included source data.
 
 ## Analysis and developer workflow
 
